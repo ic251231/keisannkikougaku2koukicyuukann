@@ -50,7 +50,6 @@
     overflow: hidden;
   }
 
-  /* 上部ヘッダーバナー */
   .banner {
     background: var(--accent-grad);
     color: #ffffff;
@@ -75,7 +74,6 @@
     padding: 26px 26px 30px;
   }
 
-  /* セクション見出し（左縦バー） */
   .section-heading {
     display: flex;
     align-items: center;
@@ -97,10 +95,9 @@
   }
 
   .section-block + .section-block {
-    margin-top: 26px;
+    margin-top: 24px;
   }
 
-  /* 2列グリッドの選択カード */
   .mode-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -119,7 +116,7 @@
     background: #ffffff;
     border: 2px solid var(--border);
     border-radius: 12px;
-    padding: 16px 12px;
+    padding: 15px 12px;
     text-align: center;
     display: flex;
     flex-direction: column;
@@ -130,7 +127,7 @@
   }
 
   .mode-btn .mode-title {
-    font-size: 1.06rem;
+    font-size: 1.04rem;
     font-weight: 700;
     color: var(--text);
   }
@@ -156,7 +153,6 @@
     color: var(--accent-dark);
   }
 
-  /* メインアクションボタン */
   .btn-primary {
     width: 100%;
     margin-top: 26px;
@@ -200,7 +196,6 @@
     }
   }
 
-  /* クイズ画面 */
   .quiz-header {
     background: var(--accent-grad);
     color: #ffffff;
@@ -209,6 +204,7 @@
     justify-content: space-between;
     align-items: center;
     gap: 10px;
+    flex-wrap: wrap;
   }
 
   .quiz-progress-text {
@@ -218,7 +214,8 @@
 
   .badge-group {
     display: flex;
-    gap: 8px;
+    gap: 6px;
+    flex-wrap: wrap;
   }
 
   .badge {
@@ -231,10 +228,21 @@
     color: #ffffff;
   }
 
+  .badge-var {
+    background: #facc15;
+    color: #422006;
+  }
+
   .badge-light {
     background: var(--accent-light);
     color: var(--accent-dark);
     border: 1px solid #bbf7d0;
+  }
+
+  .badge-var-light {
+    background: #fef9c3;
+    color: #854d0e;
+    border: 1px solid #fde047;
   }
 
   .progress-wrap {
@@ -315,7 +323,6 @@
     font-weight: 700;
   }
 
-  /* 結果画面 */
   .score-box {
     text-align: center;
     padding: 22px 18px;
@@ -407,8 +414,8 @@
     .banner h1 { font-size: 1.32rem; }
     .mode-grid { gap: 10px; }
     .mode-btn { padding: 13px 8px; }
-    .mode-btn .mode-title { font-size: 0.98rem; }
-    .mode-btn .mode-sub { font-size: 0.76rem; }
+    .mode-btn .mode-title { font-size: 0.96rem; }
+    .mode-btn .mode-sub { font-size: 0.75rem; }
   }
 </style>
 </head>
@@ -458,6 +465,20 @@
         </div>
       </div>
 
+      <div class="section-block">
+        <div class="section-heading">数値バリエーションを選択</div>
+        <div class="mode-grid" id="variant-group">
+          <button type="button" class="mode-btn active" data-variant="fixed">
+            <span class="mode-title">元の数値のまま</span>
+            <span class="mode-sub">対策試験プリント通りの数値</span>
+          </button>
+          <button type="button" class="mode-btn" data-variant="dynamic">
+            <span class="mode-title">数値を変える（実践）</span>
+            <span class="mode-sub">計算・番地・トレース問題を毎回変更</span>
+          </button>
+        </div>
+      </div>
+
       <button type="button" id="start-btn" class="btn-primary">クイズをスタート</button>
       <button type="button" id="home-review-btn" class="btn-primary btn-review hidden">前回間違えた問題だけを振り返る</button>
     </div>
@@ -468,6 +489,7 @@
     <div class="quiz-header">
       <span id="q-progress" class="quiz-progress-text">第 1 / 40 問</span>
       <div class="badge-group">
+        <span id="q-variant-badge" class="badge badge-var hidden">数値変更</span>
         <span id="q-topic" class="badge">第16回</span>
         <span id="q-points" class="badge">2点</span>
       </div>
@@ -511,7 +533,7 @@
 </div>
 
 <script>
-const QUESTIONS = [
+const BASE_QUESTIONS = [
   {
     id: 1, topic: "第16回", points: 2,
     q: "設問1：前期に設計したデコーダは「出力のうち1本だけが1になる」回路である。この性質がメモリで使われている場面として、正しいものを1つ選べ。",
@@ -652,14 +674,7 @@ const QUESTIONS = [
     q: "設問10：4命令（0〜3番地）のプログラムを0番地から実行した。4つ目の命令（3番地）の実行が終わった直後のプログラムカウンタの値はどれか。正しいものを1つ選べ。",
     code: null,
     answer: "04",
-    options: [
-      "04",
-      "08",
-      "03",
-      "01",
-      "05",
-      "00"
-    ],
+    options: ["04", "08", "03", "01", "05", "00"],
     exp: "【解き方】プログラムカウンタ（PC）は命令を実行するたびに次の命令の番地へ1つ進みます。3番地の命令を実行し終えた直後は、次の番地である「04」を指しています。"
   },
   {
@@ -682,14 +697,7 @@ const QUESTIONS = [
     q: "設問12：エディタに書いたアセンブリ言語のコードを機械語に翻訳する「道具」を何と呼ぶか。正しいものを1つ選べ。",
     code: null,
     answer: "アセンブラ",
-    options: [
-      "アセンブラ",
-      "ニーモニック",
-      "オペランド",
-      "ラベル",
-      "アセンブル",
-      "アセンブリ言語"
-    ],
+    options: ["アセンブラ", "ニーモニック", "オペランド", "ラベル", "アセンブル", "アセンブリ言語"],
     exp: "【用語整理】翻訳するソフトウェア（道具）は「アセンブラ」、翻訳する作業（動作）は「アセンブル」、命令の英単語表記は「ニーモニック」です。"
   },
   {
@@ -697,14 +705,7 @@ const QUESTIONS = [
     q: "設問13：この講義での数値の書き方として、誤っているものを1つ選べ。",
     code: null,
     answer: "0o48",
-    options: [
-      "200d",
-      "0xA4",
-      "0o48",
-      "101b",
-      "0o47",
-      "0x3F"
-    ],
+    options: ["200d", "0xA4", "0o48", "101b", "0o47", "0x3F"],
     exp: "【解き方】先頭の「0o」は8進数（Octal）を表します。8進数で使える数字は 0〜7 だけなので、「8」を含む「0o48」は誤りです（200dは10進数、0xは16進数、101bは2進数）。"
   },
   {
@@ -727,14 +728,7 @@ const QUESTIONS = [
     q: "設問15：図は、シミュレータを開いたときに最初から入っているサンプルコードである。Assemble したあとのメモリで、データ領域（\"Hello World!\" と終わりの印が置かれる場所）はどこか。正しいものを1つ選べ。",
     code: "1 ; Simple example\n3   JMP start\n5 hello:\n6   DB \"Hello World!\" ; Variable\n7   DB 0              ; String terminator\n9 start:\n10  MOV C, hello",
     answer: "02番地〜0E番地",
-    options: [
-      "E8番地〜FF番地",
-      "0F番地〜32番地",
-      "00番地〜01番地",
-      "02番地〜0E番地",
-      "E5番地〜E7番地",
-      "33番地〜E4番地"
-    ],
+    options: ["E8番地〜FF番地", "0F番地〜32番地", "00番地〜01番地", "02番地〜0E番地", "E5番地〜E7番地", "33番地〜E4番地"],
     exp: "【番地計算】3行目の JMP start は2バイト命令なので「00〜01番地」に入ります。続く hello:（0バイト）の直後の DB \"Hello World!\"（12文字＝12バイト：02〜0D番地）と DB 0（1バイト：0E番地）で、合計13バイトが「02番地〜0E番地」に配置されます。"
   },
   {
@@ -742,14 +736,7 @@ const QUESTIONS = [
     q: "設問16：図のプログラムを実行した。値 2C が書き込まれるメモリのアドレスはどれか。正しいものを1つ選べ。",
     code: "1 start:\n2     MOV A, 0x2C\n3     MOV [A], A\n4     HLT",
     answer: "2C番地",
-    options: [
-      "2C番地",
-      "2D番地",
-      "Aレジスタ（メモリには書き込まれない）",
-      "03番地",
-      "00番地",
-      "FF番地"
-    ],
+    options: ["2C番地", "2D番地", "Aレジスタ（メモリには書き込まれない）", "03番地", "00番地", "FF番地"],
     exp: "【トレース】2行目で A = 0x2C になります。3行目の MOV [A], A は「レジスタAが示す番地（2C番地）」に「レジスタAの値（2C）」を書き込む命令なので、2C番地に書き込まれます。"
   },
   {
@@ -757,14 +744,7 @@ const QUESTIONS = [
     q: "設問17：命令 MOV C, 0x1F をアセンブルしたときの機械語（3バイト）はどれか。正しいものを1つ選べ。",
     code: null,
     answer: "06 02 1F",
-    options: [
-      "06 02 1F",
-      "06 00 1F",
-      "02 06 1F",
-      "06 03 1F",
-      "06 1F 02",
-      "01 02 1F"
-    ],
+    options: ["06 02 1F", "06 00 1F", "02 06 1F", "06 03 1F", "06 1F 02", "01 02 1F"],
     exp: "【解き方】このCPUでは「MOV レジスタ, 定数」のオペコードが 06、レジスタ番号は A=00, B=01, C=02, D=03 です。したがって MOV C, 0x1F は「06（命令） 02（C） 1F（定数）」になります。"
   },
   {
@@ -772,14 +752,7 @@ const QUESTIONS = [
     q: "設問18：図のプログラムを実行した。終了時の B レジスタの値はどれか。正しいものを1つ選べ。",
     code: "1 start:\n2     MOV A, 0x04\n3     MOV B, [A]\n4     HLT",
     answer: "01",
-    options: [
-      "01",
-      "03",
-      "00",
-      "06",
-      "04",
-      "02"
-    ],
+    options: ["01", "03", "00", "06", "04", "02"],
     exp: "【重要・メモリ配置】プログラム自身も00番地からメモリに入ります！\n・2行目 MOV A, 0x04（3バイト）→ 00番地:06, 01番地:00, 02番地:04\n・3行目 MOV B, [A]（3バイト）→ 03番地:03（命令）, 04番地:01（Bの番号）, 05番地:00（Aの番号）\nよって MOV B, [A] で 04番地の中身を読み出すと「01」がBに入ります。"
   },
   {
@@ -787,14 +760,7 @@ const QUESTIONS = [
     q: "設問19：図のプログラムを実行した。終了時の A レジスタの値はどれか。正しいものを1つ選べ。",
     code: "1 start:\n2     MOV A, 0x10\n3     MOV B, 0x05\n4     ADD A, B\n5     SUB A, 0x03\n6     HLT",
     answer: "12",
-    options: [
-      "15",
-      "12",
-      "0C",
-      "18",
-      "10",
-      "08"
-    ],
+    options: ["15", "12", "0C", "18", "10", "08"],
     exp: "【計算手順】すべて16進数で計算します。\n① A = 0x10（10進で16）\n② B = 0x05（10進で5）\n③ ADD A, B → 0x10 + 0x05 = 0x15（21）\n④ SUB A, 0x03 → 0x15 - 0x03 = 0x12（18）"
   },
   {
@@ -802,14 +768,7 @@ const QUESTIONS = [
     q: "設問20：図のプログラムを実行した。終了時の A レジスタの値はどれか。正しいものを1つ選べ。",
     code: "1 start:\n2     MOV A, 0x0B\n3     SHL A, 0x01\n4     HLT",
     answer: "16",
-    options: [
-      "0C",
-      "B0",
-      "2C",
-      "0A",
-      "16",
-      "05"
-    ],
+    options: ["0C", "B0", "2C", "0A", "16", "05"],
     exp: "【計算手順】0x0B は10進数で 11（2進数で 0000 1011）。SHL A, 0x01 は左へ1ビットシフト（＝2倍）する命令なので、11 × 2 = 22。22を16進数に直すと 16×1 + 6 = 0x16 です。"
   },
   {
@@ -817,14 +776,7 @@ const QUESTIONS = [
     q: "設問21：Aレジスタに 0x3C が入っているとき、AND A, 0x0F を実行した。実行後の A の値はどれか。正しいものを1つ選べ。",
     code: null,
     answer: "0x0C",
-    options: [
-      "0x4B",
-      "0x0C",
-      "0x33",
-      "0x30",
-      "0x2D",
-      "0x3F"
-    ],
+    options: ["0x4B", "0x0C", "0x33", "0x30", "0x2D", "0x3F"],
     exp: "【計算手順】ビットごとの論理積（AND）をとります。0x0F（0000 1111）とのANDは「下位4ビットだけを取り出すマスク処理」です。0x3C の上位桁(3)が0になり、下位桁(C)だけ残るため 0x0C になります。"
   },
   {
@@ -862,14 +814,7 @@ const QUESTIONS = [
     q: "設問24：図のプログラムを実行した。4行目の CMP A, B を実行した直後のフラグの状態はどれか。正しいものを1つ選べ。",
     code: "1 start:\n2     MOV A, 0x30\n3     MOV B, 0x50\n4     CMP A, B\n5     HLT",
     answer: "C だけが立つ",
-    options: [
-      "C だけが立つ",
-      "Z だけが立つ",
-      "C と F が立つ",
-      "F だけが立つ",
-      "Z と C の両方が立つ",
-      "Z も C も立たない"
-    ],
+    options: ["C だけが立つ", "Z だけが立つ", "C と F が立つ", "F だけが立つ", "Z と C の両方が立つ", "Z も C も立たない"],
     exp: "【解き方】CMP A, B は A - B（0x30 - 0x50）を計算します。差は0ではないので Z=0。小さい数から大きい数を引いて桁借り（ボロー）が発生するため C=1 となり、Cだけが立ちます。"
   },
   {
@@ -907,14 +852,7 @@ const QUESTIONS = [
     q: "設問27：図のプログラムを Assemble した。ラベル .label が指すアドレスはどれか。正しいものを1つ選べ。",
     code: "1 start:\n2     MOV A, 0x03\n3     INC A\n4     JMP .label\n5 .end:\n6     HLT\n7 .label:\n8     ADD A, 0x01\n9     JMP .end",
     answer: "08番地",
-    options: [
-      "06番地",
-      "05番地",
-      "08番地",
-      "09番地",
-      "07番地",
-      "0A番地"
-    ],
+    options: ["06番地", "05番地", "08番地", "09番地", "07番地", "0A番地"],
     exp: "【番地計算】ラベルは0バイトです。\n・MOV A, 0x03（3B）→ 00〜02番地\n・INC A（2B）→ 03〜04番地\n・JMP .label（2B）→ 05〜06番地\n・HLT（1B）→ 07番地\nよって次の .label: は「08番地」を指します。"
   },
   {
@@ -922,14 +860,7 @@ const QUESTIONS = [
     q: "設問28：CMP A, B のすぐ後に書いて、「A と B が等しいときだけ .same へ飛ぶ」ようにしたい。使う命令として正しいものを1つ選べ。",
     code: null,
     answer: "JZ .same",
-    options: [
-      "CMP .same",
-      "JNC .same",
-      "JMP .same",
-      "JNZ .same",
-      "JC .same",
-      "JZ .same"
-    ],
+    options: ["CMP .same", "JNC .same", "JMP .same", "JNZ .same", "JC .same", "JZ .same"],
     exp: "【解き方】A と B が等しいとき、CMP A, B（A - B）の結果は 0 になり Zフラグが 1 になります。Z=1 のときジャンプする命令は JZ（Jump if Zero）です。"
   },
   {
@@ -952,14 +883,7 @@ const QUESTIONS = [
     q: "設問30：図のプログラムを実行した。終了時の B レジスタの値はどれか。正しいものを1つ選べ。",
     code: "1 start:\n2     MOV A, 0x03\n3     MOV B, 0x00\n4 .loop:\n5     ADD B, 0x02\n6     DEC A\n7     JNZ .loop\n8     HLT",
     answer: "06",
-    options: [
-      "02",
-      "04",
-      "06",
-      "03",
-      "00",
-      "08"
-    ],
+    options: ["02", "04", "06", "03", "00", "08"],
     exp: "【トレース】A=3からスタートし、Aが0になるまで3回ループします。1回ごとに B に 0x02 を足すので、0x02 × 3回 = 0x06 になります。"
   },
   {
@@ -967,14 +891,7 @@ const QUESTIONS = [
     q: "設問31：図のプログラムを実行した。終了時の B レジスタの値はどれか。正しいものを1つ選べ。",
     code: "1 start:\n2     MOV A, 0x00\n3     MOV B, 0x00\n4 .loop:\n5     INC A\n6     ADD B, A\n7     CMP A, 0x04\n8     JNZ .loop\n9     HLT",
     answer: "0A",
-    options: [
-      "04",
-      "0A",
-      "00",
-      "0F",
-      "06",
-      "10"
-    ],
+    options: ["04", "0A", "00", "0F", "06", "10"],
     exp: "【計算手順】Aが 1, 2, 3, 4 と増えながら B に足されます。1 + 2 + 3 + 4 = 10（10進数）。16進数表記では「0A」です（10を選ばないよう注意！）。"
   },
   {
@@ -997,14 +914,7 @@ const QUESTIONS = [
     q: "設問33：図のプログラムの2行目を MOV A, 0x05、3行目を MOV B, 0x05 に書き換えて実行した。終了時の A レジスタの値はどれか。正しいものを1つ選べ。",
     code: "1 start:\n2     MOV A, 0x02\n3     MOV B, 0x01\n4     CMP B, A\n5     JC .add\n6     SUB A, B\n7     JMP .end\n8 .add:\n9     ADD A, B\n10 .end:\n11    HLT",
     answer: "00",
-    options: [
-      "0A",
-      "FF",
-      "05",
-      "00",
-      "10",
-      "01"
-    ],
+    options: ["0A", "FF", "05", "00", "10", "01"],
     exp: "【トレース】A=05, B=05 のとき、CMP B, A（05 - 05 = 0）で Z=1, C=0。JC .add は C=1 のときだけ飛ぶのでジャンプせず、6行目の SUB A, B（05 - 05 = 00）が実行されます。"
   },
   {
@@ -1057,14 +967,7 @@ const QUESTIONS = [
     q: "設問37：図のプログラムを実行した。終了時の SP の値はどれか。正しいものを1つ選べ。",
     code: "1 start:\n2     PUSH 0x01\n3     PUSH 0x02\n4     POP A\n5     PUSH 0x03\n6     PUSH 0x04\n7     PUSH 0x05\n8     HLT",
     answer: "E3",
-    options: [
-      "E4",
-      "E7",
-      "E8",
-      "E2",
-      "EB",
-      "E3"
-    ],
+    options: ["E4", "E7", "E8", "E2", "EB", "E3"],
     exp: "【計算手順】SPの初期値は E7 で、PUSHごとに -1、POPごとに +1 されます。PUSHが5回(-5)、POPが1回(+1)なので、E7 - 5 + 1 = E3 になります。"
   },
   {
@@ -1087,14 +990,7 @@ const QUESTIONS = [
     q: "設問39：図のプログラムを Step で実行し、IP が sub2 の RET（0D番地）を指すところまで進めた。このときスタックに積まれている戻り先を、積まれた順に並べたものはどれか。正しいものを1つ選べ。",
     code: "1 start:\n2     MOV A, 0x01\n3     CALL sub1\n4     HLT\n5 sub1:\n6     INC A\n7     CALL sub2\n8     RET\n9 sub2:\n10    INC A\n11    RET",
     answer: "05、0A",
-    options: [
-      "02、05",
-      "0A、05",
-      "06、0B",
-      "03、08",
-      "05、0A",
-      "05 のみ"
-    ],
+    options: ["02、05", "0A、05", "06、0B", "03、08", "05、0A", "05 のみ"],
     exp: "【番地計算】MOV A,0x01(3B:00-02), CALL sub1(2B:03-04), HLT(1B:05), INC A(2B:06-07), CALL sub2(2B:08-09), RET(1B:0A)。\n最初に CALL sub1 で次の行(HLT)の「05」が積まれ、次に CALL sub2 で次の行(RET)の「0A」が積まれます。"
   },
   {
@@ -1114,9 +1010,564 @@ const QUESTIONS = [
   }
 ];
 
+/* ========== 数値変更モード用の動的ジェネレータ ========== */
+const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+const pick = (arr) => arr[randInt(0, arr.length - 1)];
+const hex2 = (n) => ((n & 0xFF) >>> 0).toString(16).toUpperCase().padStart(2, "0");
+
+function buildUniqueOptions(answer, candidates, total = 6) {
+  const set = new Set([answer]);
+  for (const c of candidates) {
+    if (set.size >= total) break;
+    if (c !== null && c !== undefined && c !== "") set.add(String(c));
+  }
+  return Array.from(set);
+}
+
+const DYNAMIC_GENERATORS = {
+  7: (base) => {
+    const opBits = pick([2, 3, 4, 5, 6]);
+    const addrBits = 8 - opBits;
+    const ops = 1 << opBits;
+    const addrs = 1 << addrBits;
+    const answer = `命令${ops}種類・番地${addrs}個`;
+    const candidates = [
+      `命令${addrs}種類・番地${ops}個`,
+      `命令${ops * 2}種類・番地${addrs}個`,
+      `命令${ops}種類・番地${addrs * 2}個`,
+      `命令${Math.max(2, ops / 2)}種類・番地${addrs}個`,
+      `命令${opBits}種類・番地${addrBits}個`,
+      `命令${opBits * 2}種類・番地${addrBits * 2}個`,
+      `命令16種類・番地16個`,
+      `命令8種類・番地32個`
+    ];
+    return {
+      ...base, isVariant: true,
+      q: `設問7：8bit CPU の8ビットの命令語を、上位${opBits}ビットのオペコードと下位${addrBits}ビットの番地に分け直した。表せる命令の種類の最大数と、指せる番地の数の組として正しいものを1つ選べ。`,
+      answer,
+      options: buildUniqueOptions(answer, candidates),
+      exp: `【計算手順】nビットで表せる通り数は 2^n です。上位${opBits}ビットで 2^${opBits} = ${ops}種類の命令、下位${addrBits}ビットで 2^${addrBits} = ${addrs}個（0〜${addrs - 1}番地）の番地を指定できます。`
+    };
+  },
+
+  9: (base) => {
+    const a = randInt(2, 7);
+    let b = randInt(2, 7);
+    while (b === a) b = randInt(2, 7);
+    const s = a + b;
+    const answer = `${b}番地に${s}が書き込まれる`;
+    return {
+      ...base, isVariant: true,
+      code: `0番地: ${a}をレジスタAに入れる\n1番地: ${b}をレジスタBに入れる\n2番地: レジスタAとレジスタBの和をレジスタAに格納する\n3番地: レジスタAの値を、レジスタBが示すアドレスに格納する`,
+      answer,
+      options: buildUniqueOptions(answer, [
+        `${a}番地に${s}が書き込まれる`,
+        `${s}番地に${s}が書き込まれる`,
+        `メモリは変わらず、レジスタBに${s}が入る`,
+        `${s}番地に${b}が書き込まれる`,
+        `${b}番地に${a}が書き込まれる`
+      ]),
+      exp: `【トレース】① A = ${a} → ② B = ${b} → ③ A = ${a} + ${b} = ${s} → ④「レジスタBが示すアドレス（${b}番地）」に「レジスタAの値（${s}）」を格納するため、${b}番地に${s}が書き込まれます。`
+    };
+  },
+
+  10: (base) => {
+    const n = randInt(4, 9);
+    const answer = hex2(n);
+    return {
+      ...base, isVariant: true,
+      q: `設問10：${n}命令（0〜${n - 1}番地）のプログラムを0番地から実行した。${n}つ目の命令（${n - 1}番地）の実行が終わった直後のプログラムカウンタの値はどれか。正しいものを1つ選べ。`,
+      answer,
+      options: buildUniqueOptions(answer, [hex2(n - 1), hex2(n + 1), hex2(n * 2), "00", "01", hex2(n + 2)]),
+      exp: `【解き方】プログラムカウンタ（PC）は命令を実行するたびに次の命令の番地へ1つ進みます。${n - 1}番地の命令を実行し終えた直後は、次の番地である「${answer}」を指しています。`
+    };
+  },
+
+  13: (base) => {
+    const badList = [
+      { val: "0o48", reason: "8進数（0o）で使える数字は 0〜7 だけなので、「8」を含む 0o48 は誤りです。" },
+      { val: "0o79", reason: "8進数（0o）で使える数字は 0〜7 だけなので、「9」を含む 0o79 は誤りです。" },
+      { val: "102b", reason: "2進数（末尾b）で使える数字は 0 と 1 だけなので、「2」を含む 102b は誤りです。" },
+      { val: "0x2G", reason: "16進数（0x）で使える文字は 0〜9 と A〜F だけなので、「G」を含む 0x2G は誤りです。" }
+    ];
+    const picked = pick(badList);
+    const valid = ["200d", "0xA4", "101b", "0o47", "0x3F", "150d", "1101b", "0o65"];
+    return {
+      ...base, isVariant: true,
+      answer: picked.val,
+      options: buildUniqueOptions(picked.val, valid),
+      exp: `【解き方】${picked.reason}（末尾dは10進数、0xは16進数、末尾bは2進数、0oは8進数）`
+    };
+  },
+
+  15: (base) => {
+    const words = ["Hello!", "Okinawa!", "Assembly", "Kosen CPU!", "Hello World!", "8bit CPU!"];
+    const word = pick(words);
+    const len = word.length; // 文字数
+    const endAddr = 2 + len; // 02番地から始まり、len文字 + 終端0(1B) => 02 .. (2 + len)
+    const nextAddr = endAddr + 1;
+    const answer = `02番地〜${hex2(endAddr)}番地`;
+    return {
+      ...base, isVariant: true,
+      q: `設問15：図のサンプルコードを Assemble したあとのメモリで、データ領域（"${word}" と終わりの印が置かれる場所）はどこか。正しいものを1つ選べ。`,
+      code: `1 ; Simple example\n3   JMP start\n5 hello:\n6   DB "${word}" ; Variable (${len} chars)\n7   DB 0 ; String terminator\n9 start:\n10  MOV C, hello`,
+      answer,
+      options: buildUniqueOptions(answer, [
+        `02番地〜${hex2(endAddr - 1)}番地`,
+        `02番地〜${hex2(endAddr + 1)}番地`,
+        `00番地〜01番地`,
+        `${hex2(nextAddr)}番地〜32番地`,
+        `E8番地〜FF番地`,
+        `E5番地〜E7番地`
+      ]),
+      exp: `【番地計算】JMP start は2バイト命令（00〜01番地）。続く "${word}" は${len}文字（${len}バイト：02〜${hex2(1 + len)}番地）、終端の DB 0 が1バイト（${hex2(endAddr)}番地）なので、合計${len + 1}バイトが「${answer}」に配置されます。`
+    };
+  },
+
+  16: (base) => {
+    const val = randInt(0x14, 0x7E);
+    const h = hex2(val);
+    const answer = `${h}番地`;
+    return {
+      ...base, isVariant: true,
+      q: `設問16：図のプログラムを実行した。値 ${h} が書き込まれるメモリのアドレスはどれか。正しいものを1つ選べ。`,
+      code: `1 start:\n2     MOV A, 0x${h}\n3     MOV [A], A\n4     HLT`,
+      answer,
+      options: buildUniqueOptions(answer, [
+        `${hex2(val + 1)}番地`,
+        `${hex2(val - 1)}番地`,
+        "Aレジスタ（メモリには書き込まれない）",
+        "03番地",
+        "00番地",
+        "FF番地"
+      ]),
+      exp: `【トレース】2行目で A = 0x${h} になります。3行目の MOV [A], A は「レジスタAが示す番地（${h}番地）」に「レジスタAの値（${h}）」を書き込むため、${h}番地に書き込まれます。`
+    };
+  },
+
+  17: (base) => {
+    const regs = [
+      { name: "A", code: "00" },
+      { name: "B", code: "01" },
+      { name: "C", code: "02" },
+      { name: "D", code: "03" }
+    ];
+    const reg = pick(regs);
+    const val = hex2(randInt(0x11, 0xFE));
+    const answer = `06 ${reg.code} ${val}`;
+    const otherCodes = regs.filter(r => r.code !== reg.code).map(r => r.code);
+    return {
+      ...base, isVariant: true,
+      q: `設問17：命令 MOV ${reg.name}, 0x${val} をアセンブルしたときの機械語（3バイト）はどれか。正しいものを1つ選べ。`,
+      answer,
+      options: buildUniqueOptions(answer, [
+        `06 ${otherCodes[0]} ${val}`,
+        `06 ${otherCodes[1]} ${val}`,
+        `${reg.code} 06 ${val}`,
+        `06 ${val} ${reg.code}`,
+        `01 ${reg.code} ${val}`,
+        `06 ${otherCodes[2]} ${val}`
+      ]),
+      exp: `【解き方】「MOV レジスタ, 定数」のオペコードは 06、レジスタ番号は A=00, B=01, C=02, D=03 です。よって MOV ${reg.name}, 0x${val} は「06（命令） ${reg.code}（${reg.name}） ${val}（定数）」になります。`
+    };
+  },
+
+  18: (base) => {
+    const regs = [
+      { name: "B", code: 1 },
+      { name: "C", code: 2 },
+      { name: "D", code: 3 }
+    ];
+    const reg = pick(regs);
+    const targetAddr = pick([0, 2, 3, 4, 5]);
+    // 00:06, 01:00, 02:targetAddr, 03:03, 04:reg.code, 05:00, 06:00
+    const mem = [0x06, 0x00, targetAddr, 0x03, reg.code, 0x00, 0x00];
+    const ansVal = mem[targetAddr];
+    const answer = hex2(ansVal);
+    return {
+      ...base, isVariant: true,
+      q: `設問18：図のプログラムを実行した。終了時の ${reg.name} レジスタの値はどれか。正しいものを1つ選べ。`,
+      code: `1 start:\n2     MOV A, 0x${hex2(targetAddr)}\n3     MOV ${reg.name}, [A]\n4     HLT`,
+      answer,
+      options: buildUniqueOptions(answer, ["00", "01", "02", "03", "04", "05", "06"]),
+      exp: `【重要・メモリ配置】プログラム自身も00番地からメモリに入ります！\n・2行目 MOV A, 0x${hex2(targetAddr)} → 00:06, 01:00, 02:${hex2(targetAddr)}\n・3行目 MOV ${reg.name}, [A] → 03:03, 04:${hex2(reg.code)}(${reg.name}の番号), 05:00(Aの番号)\nよって ${hex2(targetAddr)}番地の中身を読み出すと「${answer}」が ${reg.name} に入ります。`
+    };
+  },
+
+  19: (base) => {
+    const a = randInt(0x10, 0x2F);
+    const b = randInt(0x04, 0x15);
+    const c = randInt(0x02, 0x0E);
+    const res = a + b - c;
+    const answer = hex2(res);
+    return {
+      ...base, isVariant: true,
+      code: `1 start:\n2     MOV A, 0x${hex2(a)}\n3     MOV B, 0x${hex2(b)}\n4     ADD A, B\n5     SUB A, 0x${hex2(c)}\n6     HLT`,
+      answer,
+      options: buildUniqueOptions(answer, [
+        hex2(a + b),
+        hex2(a + b + c),
+        hex2(a - c),
+        hex2(res + 1),
+        hex2(res - 2),
+        hex2(res + 6)
+      ]),
+      exp: `【計算手順】16進数（カッコ内は10進数）で計算します。\n① A = 0x${hex2(a)}（${a}）\n② B = 0x${hex2(b)}（${b}）\n③ ADD A, B → 0x${hex2(a + b)}（${a + b}）\n④ SUB A, 0x${hex2(c)} → 0x${answer}（${res}）`
+    };
+  },
+
+  20: (base) => {
+    const shift = pick([1, 2]);
+    const a = shift === 1 ? randInt(0x06, 0x3A) : randInt(0x03, 0x1E);
+    const res = a << shift;
+    const answer = hex2(res);
+    return {
+      ...base, isVariant: true,
+      code: `1 start:\n2     MOV A, 0x${hex2(a)}\n3     SHL A, 0x0${shift}\n4     HLT`,
+      answer,
+      options: buildUniqueOptions(answer, [
+        hex2(a + shift),
+        hex2(a >> shift),
+        hex2(res + 2),
+        hex2(a << (shift === 1 ? 2 : 1)),
+        hex2((a << 4) & 0xFF),
+        hex2(res - 1)
+      ]),
+      exp: `【計算手順】0x${hex2(a)} は10進数で ${a}。SHL A, 0x0${shift} は左へ${shift}ビットシフト（＝${1 << shift}倍）する命令なので、${a} × ${1 << shift} = ${res}。16進数に直すと 0x${answer} です。`
+    };
+  },
+
+  21: (base) => {
+    const hi = randInt(1, 14);
+    let lo = randInt(1, 14);
+    while (lo === hi) lo = randInt(1, 14);
+    const val = (hi << 4) | lo;
+    const mask = pick([0x0F, 0xF0]);
+    const res = val & mask;
+    const answer = `0x${hex2(res)}`;
+    return {
+      ...base, isVariant: true,
+      q: `設問21：Aレジスタに 0x${hex2(val)} が入っているとき、AND A, 0x${hex2(mask)} を実行した。実行後の A の値はどれか。正しいものを1つ選べ。`,
+      answer,
+      options: buildUniqueOptions(answer, [
+        `0x${hex2(val | mask)}`,
+        `0x${hex2(val ^ mask)}`,
+        `0x${hex2(val & (mask === 0x0F ? 0xF0 : 0x0F))}`,
+        `0x${hex2((val + mask) & 0xFF)}`,
+        `0x${hex2((val - mask) & 0xFF)}`,
+        `0x${hex2(val)}`
+      ]),
+      exp: `【計算手順】0x${hex2(mask)} とのANDは「${mask === 0x0F ? "下位4ビット" : "上位4ビット"}だけを残し、他を0にするマスク処理」です。よって 0x${hex2(val)} & 0x${hex2(mask)} = ${answer} になります。`
+    };
+  },
+
+  24: (base) => {
+    const mode = pick(["lt", "eq", "gt"]);
+    let a, b, answer, reason;
+    if (mode === "lt") {
+      a = randInt(0x10, 0x40);
+      b = a + randInt(0x10, 0x40);
+      answer = "C だけが立つ";
+      reason = `小さい数（0x${hex2(a)}）から大きい数（0x${hex2(b)}）を引いて桁借りが起きるため C=1、差は0でないため Z=0 です。`;
+    } else if (mode === "eq") {
+      a = randInt(0x15, 0x70);
+      b = a;
+      answer = "Z だけが立つ";
+      reason = `同じ値どうしの引き算で結果がちょうど 0 になるため Z=1、桁借りは起きないため C=0 です。`;
+    } else {
+      b = randInt(0x10, 0x40);
+      a = b + randInt(0x10, 0x40);
+      answer = "Z も C も立たない";
+      reason = `大きい数（0x${hex2(a)}）から小さい数（0x${hex2(b)}）を引くため差は正（≠0）かつ桁借りも起きず、Z=0, C=0 です。`;
+    }
+    return {
+      ...base, isVariant: true,
+      code: `1 start:\n2     MOV A, 0x${hex2(a)}\n3     MOV B, 0x${hex2(b)}\n4     CMP A, B\n5     HLT`,
+      answer,
+      options: base.options,
+      exp: `【解き方】CMP A, B は内部で A - B（0x${hex2(a)} - 0x${hex2(b)}）を計算します。${reason}`
+    };
+  },
+
+  26: (base) => {
+    const mode = pick(["carry", "both", "none"]);
+    let a, b, answer, reason;
+    if (mode === "carry") {
+      a = randInt(0xB0, 0xE0);
+      b = randInt(0x60, 0x80);
+      if (((a + b) & 0xFF) === 0) b += 1;
+      answer = "C だけが立つ";
+      reason = `${a} + ${b} = ${a + b}（0x${(a + b).toString(16).toUpperCase()}）となり255を超えて桁上がりするため C=1。下位8ビットは 0x${hex2(a + b)}（≠0）のため Z=0。`;
+    } else if (mode === "both") {
+      a = randInt(0x80, 0xE0);
+      b = 256 - a;
+      answer = "Z と C の両方が立つ";
+      reason = `${a} + ${b} = 256（0x100）となり、桁上がりが起きて C=1、かつ下位8ビットがちょうど 0x00 になるため Z=1 となります。`;
+    } else {
+      a = randInt(0x20, 0x60);
+      b = randInt(0x20, 0x60);
+      answer = "Z も C も立たない";
+      reason = `${a} + ${b} = ${a + b}（0x${hex2(a + b)}）となり、255以下で桁上がりせず C=0、結果も0ではないため Z=0。`;
+    }
+    return {
+      ...base, isVariant: true,
+      q: `設問26：図のプログラムを実行した。3行目の ADD A, 0x${hex2(b)} を実行した直後のフラグの状態はどれか。正しいものを1つ選べ。`,
+      code: `1 start:\n2     MOV A, 0x${hex2(a)}\n3     ADD A, 0x${hex2(b)}\n4     HLT`,
+      answer,
+      options: base.options,
+      exp: `【計算手順】0x${hex2(a)}（${a}）+ 0x${hex2(b)}（${b}）：${reason}`
+    };
+  },
+
+  27: (base) => {
+    const patterns = [
+      {
+        code: "1 start:\n2     MOV A, 0x03\n3     INC A\n4     JMP .label\n5 .end:\n6     HLT\n7 .label:\n8     ADD A, 0x01\n9     JMP .end",
+        addr: 8,
+        detail: "MOV(3B:00-02) + INC(2B:03-04) + JMP(2B:05-06) + HLT(1B:07) → 次は 08番地"
+      },
+      {
+        code: "1 start:\n2     MOV A, 0x03\n3     ADD A, 0x02\n4     JMP .label\n5 .end:\n6     HLT\n7 .label:\n8     INC A\n9     JMP .end",
+        addr: 9,
+        detail: "MOV(3B:00-02) + ADD(3B:03-05) + JMP(2B:06-07) + HLT(1B:08) → 次は 09番地"
+      },
+      {
+        code: "1 start:\n2     MOV A, 0x03\n3     INC A\n4     INC A\n5     JMP .label\n6 .end:\n7     HLT\n8 .label:\n9     ADD A, 0x01\n10    JMP .end",
+        addr: 10,
+        detail: "MOV(3B:00-02) + INC(2B:03-04) + INC(2B:05-06) + JMP(2B:07-08) + HLT(1B:09) → 次は 0A番地"
+      },
+      {
+        code: "1 start:\n2     MOV A, 0x05\n3     JMP .label\n4 .end:\n5     HLT\n6 .label:\n7     INC A\n8     JMP .end",
+        addr: 6,
+        detail: "MOV(3B:00-02) + JMP(2B:03-04) + HLT(1B:05) → 次は 06番地"
+      }
+    ];
+    const p = pick(patterns);
+    const answer = `${hex2(p.addr)}番地`;
+    return {
+      ...base, isVariant: true,
+      code: p.code,
+      answer,
+      options: buildUniqueOptions(answer, [
+        `${hex2(p.addr - 2)}番地`,
+        `${hex2(p.addr - 1)}番地`,
+        `${hex2(p.addr + 1)}番地`,
+        `${hex2(p.addr + 2)}番地`,
+        `${hex2(p.addr + 3)}番地`
+      ]),
+      exp: `【番地計算】ラベルは0バイトです。\n${p.detail}`
+    };
+  },
+
+  30: (base) => {
+    const count = randInt(3, 6);
+    const step = randInt(2, 4);
+    const res = count * step;
+    const answer = hex2(res);
+    return {
+      ...base, isVariant: true,
+      code: `1 start:\n2     MOV A, 0x${hex2(count)}\n3     MOV B, 0x00\n4 .loop:\n5     ADD B, 0x${hex2(step)}\n6     DEC A\n7     JNZ .loop\n8     HLT`,
+      answer,
+      options: buildUniqueOptions(answer, [
+        hex2((count - 1) * step),
+        hex2((count + 1) * step),
+        hex2(count + step),
+        hex2(step),
+        "00",
+        String(res).padStart(2, "0")
+      ]),
+      exp: `【トレース】A=${count}から0になるまで${count}回ループします。1回ごとに B に 0x${hex2(step)}（${step}）を足すため、${step} × ${count} = ${res}（16進数で ${answer}）になります。`
+    };
+  },
+
+  31: (base) => {
+    const n = randInt(3, 6);
+    const sum = (n * (n + 1)) / 2;
+    const answer = hex2(sum);
+    return {
+      ...base, isVariant: true,
+      code: `1 start:\n2     MOV A, 0x00\n3     MOV B, 0x00\n4 .loop:\n5     INC A\n6     ADD B, A\n7     CMP A, 0x${hex2(n)}\n8     JNZ .loop\n9     HLT`,
+      answer,
+      options: buildUniqueOptions(answer, [
+        hex2(sum - n),
+        hex2(sum + n + 1),
+        hex2(n),
+        "00",
+        String(sum).padStart(2, "0"),
+        hex2(sum + 1)
+      ]),
+      exp: `【計算手順】Aが 1 から ${n} まで1ずつ増えながら B に足されます。1 + ... + ${n} = ${sum}（10進数）。16進数に直すと「${answer}」になります。`
+    };
+  },
+
+  33: (base) => {
+    const mode = pick(["eq", "gt", "lt"]);
+    let a, b, res, expDetail;
+    if (mode === "eq") {
+      a = randInt(3, 9);
+      b = a;
+      res = 0;
+      expDetail = `B == A なので CMP B, A（0）で C=0 → JC .add は飛ばず SUB A, B（${hex2(a)} - ${hex2(b)} = 00）を実行します。`;
+    } else if (mode === "gt") {
+      b = randInt(2, 6);
+      a = b + randInt(2, 6);
+      res = a + b;
+      expDetail = `B < A なので CMP B, A で桁借りが起きて C=1 → JC .add でジャンプし ADD A, B（${a} + ${b} = ${res} → 0x${hex2(res)}）を実行します。`;
+    } else {
+      a = randInt(2, 5);
+      b = a + randInt(1, 3);
+      res = (a - b) & 0xFF;
+      expDetail = `B > A なので CMP B, A は正となり C=0 → JC .add は飛ばず SUB A, B（${a} - ${b} = ${a - b} → 8bitで 0x${hex2(res)}）を実行します。`;
+    }
+    const answer = hex2(res);
+    return {
+      ...base, isVariant: true,
+      q: `設問33：図のプログラムの2行目を MOV A, 0x${hex2(a)}、3行目を MOV B, 0x${hex2(b)} に書き換えて実行した。終了時の A レジスタの値はどれか。正しいものを1つ選べ。`,
+      answer,
+      options: buildUniqueOptions(answer, [
+        hex2(a + b),
+        hex2((a - b) & 0xFF),
+        hex2(a),
+        hex2(b),
+        "00",
+        "FF",
+        hex2(Math.abs(a - b))
+      ]),
+      exp: `【トレース】A=0x${hex2(a)}, B=0x${hex2(b)} のとき、${expDetail}`
+    };
+  },
+
+  36: (base) => {
+    const pool = ["11", "22", "33", "44", "55", "66", "AA", "BB", "CC"];
+    const shuffled = [...pool].sort(() => Math.random() - 0.5);
+    const [v1, v2, v3] = shuffled;
+    const pattern = pick([0, 1]);
+    let code, a, b, c, exp;
+    if (pattern === 0) {
+      code = `1 start:\n2     PUSH 0x${v1}\n3     PUSH 0x${v2}\n4     POP A\n5     PUSH 0x${v3}\n6     POP B\n7     POP C\n8     HLT`;
+      a = v2; b = v3; c = v1;
+      exp = `【スタック追跡】PUSH ${v1}→[${v1}] → PUSH ${v2}→[${v1},${v2}] → POP A(${v2}) → PUSH ${v3}→[${v1},${v3}] → POP B(${v3}) → POP C(${v1})`;
+    } else {
+      code = `1 start:\n2     PUSH 0x${v1}\n3     PUSH 0x${v2}\n4     PUSH 0x${v3}\n5     POP A\n6     POP B\n7     POP C\n8     HLT`;
+      a = v3; b = v2; c = v1;
+      exp = `【スタック追跡】[${v1}, ${v2}, ${v3}] の順に積まれるため、LIFO（後入れ先出し）で逆順に A=${v3}, B=${v2}, C=${v1} と取り出されます。`;
+    }
+    const answer = `A = ${a}、B = ${b}、C = ${c}`;
+    return {
+      ...base, isVariant: true,
+      code,
+      answer,
+      options: buildUniqueOptions(answer, [
+        `A = ${v1}、B = ${v2}、C = ${v3}`,
+        `A = ${v3}、B = ${v2}、C = ${v1}`,
+        `A = ${v2}、B = ${v3}、C = ${v1}`,
+        `A = ${v2}、B = ${v1}、C = ${v3}`,
+        `A = ${v1}、B = ${v3}、C = ${v2}`,
+        `A = ${v3}、B = ${v1}、C = ${v2}`
+      ]),
+      exp
+    };
+  },
+
+  37: (base) => {
+    const pushCount1 = randInt(2, 3);
+    const popCount = randInt(1, 2);
+    const pushCount2 = randInt(1, 3);
+    const lines = ["1 start:"];
+    let lineNo = 2;
+    let val = 1;
+    for (let i = 0; i < pushCount1; i++) lines.push(`${lineNo++}     PUSH 0x0${val++}`);
+    for (let i = 0; i < popCount; i++) lines.push(`${lineNo++}     POP ${i === 0 ? "A" : "B"}`);
+    for (let i = 0; i < pushCount2; i++) lines.push(`${lineNo++}     PUSH 0x0${val++}`);
+    lines.push(`${lineNo}     HLT`);
+
+    const totalPush = pushCount1 + pushCount2;
+    const sp = 0xE7 - totalPush + popCount;
+    const answer = hex2(sp);
+    return {
+      ...base, isVariant: true,
+      code: lines.join("\n"),
+      answer,
+      options: buildUniqueOptions(answer, [
+        hex2(0xE7 - totalPush),
+        hex2(0xE7 + totalPush - popCount),
+        hex2(sp + 1),
+        hex2(sp - 1),
+        "E7",
+        "E8"
+      ]),
+      exp: `【計算手順】SPの初期値は E7 で、PUSHごとに -1、POPごとに +1 です。PUSHが${totalPush}回(-${totalPush})、POPが${popCount}回(+${popCount})なので、E7 - ${totalPush} + ${popCount} = ${answer} になります。`
+    };
+  },
+
+  39: (base) => {
+    const extraStart = pick([0, 1]); // start内にINC Aを追加するか
+    const extraSub1 = pick([0, 1]);  // sub1内にINC Aを追加するか
+    const lines = ["1 start:", "2     MOV A, 0x01"];
+    let ln = 3;
+    let addr = 3; // MOV A, 0x01 (3B)
+    if (extraStart) {
+      lines.push(`${ln++}     INC A`);
+      addr += 2;
+    }
+    const call1Addr = addr;
+    lines.push(`${ln++}     CALL sub1`);
+    addr += 2;
+    const ret1 = addr; // HLTの番地
+    lines.push(`${ln++}     HLT`);
+    addr += 1;
+
+    const sub1Addr = addr;
+    lines.push(`${ln++} sub1:`);
+    lines.push(`${ln++}     INC A`);
+    addr += 2;
+    if (extraSub1) {
+      lines.push(`${ln++}     INC A`);
+      addr += 2;
+    }
+    const call2Addr = addr;
+    lines.push(`${ln++}     CALL sub2`);
+    addr += 2;
+    const ret2 = addr; // sub1のRETの番地
+    lines.push(`${ln++}     RET`);
+    addr += 1;
+
+    const sub2Addr = addr;
+    lines.push(`${ln++} sub2:`);
+    lines.push(`${ln++}     INC A`);
+    addr += 2;
+    const sub2RetAddr = addr;
+    lines.push(`${ln++}     RET`);
+
+    const answer = `${hex2(ret1)}、${hex2(ret2)}`;
+    return {
+      ...base, isVariant: true,
+      q: `設問39：図のプログラムを Step で実行し、IP が sub2 の RET（${hex2(sub2RetAddr)}番地）を指すところまで進めた。このときスタックに積まれている戻り先を、積まれた順に並べたものはどれか。正しいものを1つ選べ。`,
+      code: lines.join("\n"),
+      answer,
+      options: buildUniqueOptions(answer, [
+        `${hex2(ret2)}、${hex2(ret1)}`,
+        `${hex2(call1Addr)}、${hex2(call2Addr)}`,
+        `${hex2(sub1Addr)}、${hex2(sub2Addr)}`,
+        `${hex2(ret1 - 1)}、${hex2(ret2 - 1)}`,
+        `${hex2(ret1)} のみ`
+      ]),
+      exp: `【番地計算】CALL は「すぐ次の命令のアドレス」をスタックに積みます。\n・CALL sub1（${hex2(call1Addr)}番地・2B）の次の命令 HLT は「${hex2(ret1)}番地」\n・CALL sub2（${hex2(call2Addr)}番地・2B）の次の命令 RET は「${hex2(ret2)}番地」\nよって積まれた順に「${answer}」となります。`
+    };
+  }
+};
+
+function buildQuestion(base, variantMode) {
+  if (variantMode === "dynamic" && DYNAMIC_GENERATORS[base.id]) {
+    return DYNAMIC_GENERATORS[base.id](base);
+  }
+  return { ...base, isVariant: false };
+}
+
 function initQuizApp() {
   let orderMode = "random";
   let countMode = 40;
+  let variantMode = "fixed";
   let activeQuiz = [];
   let currentIndex = 0;
   let wrongItems = [];
@@ -1138,14 +1589,6 @@ function initQuizApp() {
     return a;
   }
 
-  document.getElementById("order-group").addEventListener("click", (e) => {
-    const btn = e.target.closest("button[data-order]");
-    if (!btn) return;
-    document.querySelectorAll("#order-group .mode-btn").forEach(b => b.classList.remove("active"));
-    btn.classList.add("active");
-    orderMode = btn.dataset.order;
-  });
-
   document.getElementById("count-group").addEventListener("click", (e) => {
     const btn = e.target.closest("button[data-count]");
     if (!btn) return;
@@ -1154,22 +1597,38 @@ function initQuizApp() {
     countMode = Number(btn.dataset.count);
   });
 
+  document.getElementById("order-group").addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-order]");
+    if (!btn) return;
+    document.querySelectorAll("#order-group .mode-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    orderMode = btn.dataset.order;
+  });
+
+  document.getElementById("variant-group").addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-variant]");
+    if (!btn) return;
+    document.querySelectorAll("#variant-group .mode-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    variantMode = btn.dataset.variant;
+  });
+
   document.getElementById("start-btn").addEventListener("click", () => {
-    const pool = orderMode === "random" ? shuffle(QUESTIONS) : [...QUESTIONS];
-    startQuiz(pool.slice(0, countMode));
+    const pool = orderMode === "random" ? shuffle(BASE_QUESTIONS) : [...BASE_QUESTIONS];
+    const selected = pool.slice(0, countMode).map(q => buildQuestion(q, variantMode));
+    startQuiz(selected);
   });
 
-  document.getElementById("home-review-btn").addEventListener("click", () => {
+  function startWrongReview() {
     if (wrongItems.length === 0) return;
-    const wrongQs = wrongItems.map(item => item.question);
-    startQuiz(orderMode === "random" ? shuffle(wrongQs) : wrongQs);
-  });
+    const baseWrong = wrongItems.map(item => BASE_QUESTIONS.find(b => b.id === item.question.id) || item.question);
+    const ordered = orderMode === "random" ? shuffle(baseWrong) : baseWrong;
+    const rebuilt = ordered.map(q => buildQuestion(q, variantMode));
+    startQuiz(rebuilt);
+  }
 
-  document.getElementById("retry-wrong-btn").addEventListener("click", () => {
-    if (wrongItems.length === 0) return;
-    const wrongQs = wrongItems.map(item => item.question);
-    startQuiz(orderMode === "random" ? shuffle(wrongQs) : wrongQs);
-  });
+  document.getElementById("home-review-btn").addEventListener("click", startWrongReview);
+  document.getElementById("retry-wrong-btn").addEventListener("click", startWrongReview);
 
   document.getElementById("back-home-btn").addEventListener("click", () => {
     if (autoNextTimer) clearTimeout(autoNextTimer);
@@ -1210,6 +1669,7 @@ function initQuizApp() {
     document.getElementById("q-progress").textContent = `第 ${currentIndex + 1} / ${activeQuiz.length} 問`;
     document.getElementById("q-topic").textContent = item.topic;
     document.getElementById("q-points").textContent = `${item.points}点`;
+    document.getElementById("q-variant-badge").classList.toggle("hidden", !item.isVariant);
     document.getElementById("progress-bar").style.width = `${(currentIndex / activeQuiz.length) * 100}%`;
     document.getElementById("q-text").textContent = item.q;
 
@@ -1299,7 +1759,8 @@ function initQuizApp() {
         const div = document.createElement("div");
         div.className = "review-item";
         div.innerHTML = `
-          <div style="display:flex; gap:6px; margin-bottom:4px;">
+          <div style="display:flex; gap:6px; margin-bottom:4px; flex-wrap:wrap;">
+            ${question.isVariant ? '<span class="badge badge-var-light">数値変更</span>' : ""}
             <span class="badge badge-light">${escapeHtml(question.topic)}</span>
             <span class="badge badge-light">${question.points}点</span>
           </div>
