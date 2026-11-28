@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>計算機工学Ⅱ 試験対策フラッシュカード</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --border: #d1d5db;
+    --border-light: #e5e7eb;
+    --text: #1e293b;
+    --muted: #64748b;
+    --accent: #1d6f28;
+    --accent-dark: #15561e;
+    --accent-light: #eaf6ec;
+    --accent-grad: linear-gradient(135deg, #217a2d 0%, #175920 100%);
+    --correct: #16a34a;
+    --correct-bg: #dcfce7;
+    --wrong: #dc2626;
+    --wrong-bg: #fee2e2;
+    --review-grad: linear-gradient(135deg, #ea580c 0%, #dc2626 100%);
+    --code-bg: #1e293b;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: "Hiragino Kaku Gothic ProN", "Meiryo", "Yu Gothic", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 24px 14px 40px;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 760px;
+  }
+
+  .card {
+    background: var(--card);
+    border-radius: 16px;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+    overflow: hidden;
+  }
+
+  /* 上部ヘッダーバナー */
+  .banner {
+    background: var(--accent-grad);
+    color: #ffffff;
+    text-align: center;
+    padding: 28px 20px 26px;
+  }
+
+  .banner h1 {
+    margin: 0 0 8px;
+    font-size: 1.55rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+  }
+
+  .banner p {
+    margin: 0;
+    font-size: 0.92rem;
+    color: rgba(255, 255, 255, 0.88);
+  }
+
+  .card-body {
+    padding: 26px 26px 30px;
+  }
+
+  /* セクション見出し（左縦バー） */
+  .section-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: var(--accent-dark);
+    margin: 0 0 14px;
+  }
+
+  .section-heading::before {
+    content: "";
+    display: inline-block;
+    width: 5px;
+    height: 18px;
+    border-radius: 99px;
+    background: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .section-block + .section-block {
+    margin-top: 26px;
+  }
+
+  /* 2列グリッドの選択カード */
+  .mode-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+  }
+
+  button {
+    font-family: inherit;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .mode-btn {
+    background: #ffffff;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 12px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    transition: border-color 0.15s ease, background 0.15s ease, transform 0.08s ease;
+  }
+
+  .mode-btn .mode-title {
+    font-size: 1.06rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .mode-btn .mode-sub {
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  @media (hover: hover) {
+    .mode-btn:hover {
+      border-color: var(--accent);
+      background: #f8fcf9;
+    }
+  }
+
+  .mode-btn.active {
+    border-color: var(--accent);
+    background: var(--accent-light);
+  }
+
+  .mode-btn.active .mode-title {
+    color: var(--accent-dark);
+  }
+
+  /* メインアクションボタン */
+  .btn-primary {
+    width: 100%;
+    margin-top: 26px;
+    padding: 16px;
+    font-size: 1.12rem;
+    font-weight: 700;
+    color: #ffffff;
+    background: var(--accent-grad);
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 6px 16px rgba(23, 89, 32, 0.25);
+    transition: opacity 0.15s ease, transform 0.08s ease;
+  }
+
+  .btn-primary:active {
+    transform: translateY(1px);
+    opacity: 0.92;
+  }
+
+  .btn-review {
+    background: var(--review-grad);
+    box-shadow: 0 6px 16px rgba(220, 38, 38, 0.22);
+    margin-top: 12px;
+  }
+
+  .btn-outline {
+    background: #ffffff;
+    color: var(--text);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 13px 20px;
+    font-size: 0.98rem;
+    font-weight: 700;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+
+  @media (hover: hover) {
+    .btn-outline:hover {
+      border-color: var(--accent);
+      background: #f8fafc;
+    }
+  }
+
+  /* クイズ画面 */
+  .quiz-header {
+    background: var(--accent-grad);
+    color: #ffffff;
+    padding: 16px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .quiz-progress-text {
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  .badge-group {
+    display: flex;
+    gap: 8px;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    background: rgba(255, 255, 255, 0.18);
+    color: #ffffff;
+  }
+
+  .badge-light {
+    background: var(--accent-light);
+    color: var(--accent-dark);
+    border: 1px solid #bbf7d0;
+  }
+
+  .progress-wrap {
+    width: 100%;
+    height: 6px;
+    background: #e2e8f0;
+  }
+
+  .progress-bar {
+    height: 100%;
+    background: #22c55e;
+    width: 0%;
+    transition: width 0.25s ease;
+  }
+
+  .q-title {
+    font-size: 1.06rem;
+    line-height: 1.7;
+    font-weight: 700;
+    margin: 0 0 16px;
+    color: var(--text);
+  }
+
+  pre.code-box {
+    background: var(--code-bg);
+    color: #f8fafc;
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 0.94rem;
+    line-height: 1.55;
+    overflow-x: auto;
+    margin: 0 0 18px;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .option-btn {
+    width: 100%;
+    text-align: left;
+    background: #ffffff;
+    color: var(--text);
+    border: 2px solid var(--border-light);
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-size: 0.96rem;
+    line-height: 1.5;
+    font-weight: 500;
+    transition: border-color 0.12s ease, background 0.12s ease;
+  }
+
+  @media (hover: hover) {
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: #f8fcf9;
+    }
+  }
+
+  .option-btn:disabled {
+    cursor: default;
+  }
+
+  .option-btn.correct {
+    border-color: var(--correct);
+    background: var(--correct-bg);
+    color: #14532d;
+    font-weight: 700;
+  }
+
+  .option-btn.wrong {
+    border-color: var(--wrong);
+    background: var(--wrong-bg);
+    color: #7f1d1d;
+    font-weight: 700;
+  }
+
+  /* 結果画面 */
+  .score-box {
+    text-align: center;
+    padding: 22px 18px;
+    background: #f8fafc;
+    border: 2px solid var(--border-light);
+    border-radius: 14px;
+    margin-bottom: 20px;
+  }
+
+  .score-detail {
+    color: var(--muted);
+    font-size: 0.94rem;
+    margin-bottom: 6px;
+  }
+
+  .score-big {
+    font-size: 2.3rem;
+    font-weight: 800;
+    margin: 4px 0 8px;
+  }
+
+  .pass { color: var(--correct); }
+  .fail { color: var(--wrong); }
+
+  .pass-msg {
+    font-weight: 700;
+    font-size: 0.96rem;
+  }
+
+  .result-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 26px;
+  }
+
+  .result-actions .btn-primary {
+    margin-top: 0;
+  }
+
+  .review-item {
+    background: #ffffff;
+    border: 1px solid var(--border-light);
+    border-left: 5px solid var(--wrong);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  }
+
+  .review-q {
+    font-weight: 700;
+    margin: 8px 0 12px;
+    line-height: 1.6;
+  }
+
+  .ans-row {
+    font-size: 0.92rem;
+    margin: 6px 0;
+    padding: 9px 12px;
+    border-radius: 8px;
+  }
+
+  .ans-user {
+    background: var(--wrong-bg);
+    color: #991b1b;
+  }
+
+  .ans-correct {
+    background: var(--correct-bg);
+    color: #14532d;
+    font-weight: 700;
+  }
+
+  .exp-box {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border);
+    font-size: 0.9rem;
+    line-height: 1.68;
+    color: #334155;
+  }
+
+  .hidden { display: none !important; }
+
+  @media (max-width: 520px) {
+    .card-body { padding: 20px 16px 24px; }
+    .banner { padding: 22px 14px; }
+    .banner h1 { font-size: 1.32rem; }
+    .mode-grid { gap: 10px; }
+    .mode-btn { padding: 13px 8px; }
+    .mode-btn .mode-title { font-size: 0.98rem; }
+    .mode-btn .mode-sub { font-size: 0.76rem; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <!-- スタート画面 -->
+  <div id="start-screen" class="card">
+    <div class="banner">
+      <h1>計算機工学Ⅱ 試験対策フラッシュカード</h1>
+      <p>後期中間対策 全40問（2点×20問 ＋ 3点×20問 ＝ 100点満点・合格ライン60点）</p>
+    </div>
+
+    <div class="card-body">
+      <div class="section-block">
+        <div class="section-heading">問題数モードを選択</div>
+        <div class="mode-grid" id="count-group">
+          <button type="button" class="mode-btn" data-count="5">
+            <span class="mode-title">5問モード</span>
+            <span class="mode-sub">スキマ時間にサクッと確認</span>
+          </button>
+          <button type="button" class="mode-btn" data-count="10">
+            <span class="mode-title">10問モード</span>
+            <span class="mode-sub">標準演習でテンポよく確認</span>
+          </button>
+          <button type="button" class="mode-btn" data-count="20">
+            <span class="mode-title">20問モード</span>
+            <span class="mode-sub">半分まとめてしっかり演習</span>
+          </button>
+          <button type="button" class="mode-btn active" data-count="40">
+            <span class="mode-title">全問モード（40問）</span>
+            <span class="mode-sub">本番形式・100点満点テスト</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-heading">出題順を選択</div>
+        <div class="mode-grid" id="order-group">
+          <button type="button" class="mode-btn active" data-order="random">
+            <span class="mode-title">ランダム出題</span>
+            <span class="mode-sub">毎回シャッフルして出題</span>
+          </button>
+          <button type="button" class="mode-btn" data-order="sequential">
+            <span class="mode-title">ランダム無し</span>
+            <span class="mode-sub">設問1から順番に出題</span>
+          </button>
+        </div>
+      </div>
+
+      <button type="button" id="start-btn" class="btn-primary">クイズをスタート</button>
+      <button type="button" id="home-review-btn" class="btn-primary btn-review hidden">前回間違えた問題だけを振り返る</button>
+    </div>
+  </div>
+
+  <!-- クイズ画面 -->
+  <div id="quiz-screen" class="card hidden">
+    <div class="quiz-header">
+      <span id="q-progress" class="quiz-progress-text">第 1 / 40 問</span>
+      <div class="badge-group">
+        <span id="q-topic" class="badge">第16回</span>
+        <span id="q-points" class="badge">2点</span>
+      </div>
+    </div>
+    <div class="progress-wrap">
+      <div id="progress-bar" class="progress-bar"></div>
+    </div>
+
+    <div class="card-body">
+      <div id="q-text" class="q-title"></div>
+      <pre id="q-code" class="code-box hidden"></pre>
+      <div id="options-box" class="options"></div>
+    </div>
+  </div>
+
+  <!-- 結果・振り返り画面 -->
+  <div id="result-screen" class="card hidden">
+    <div class="banner">
+      <h1>テスト結果・振り返り</h1>
+      <p>間違えた問題の解説と解き方を確認しよう</p>
+    </div>
+
+    <div class="card-body">
+      <div class="score-box">
+        <div id="score-detail" class="score-detail"></div>
+        <div id="score-percent" class="score-big"></div>
+        <div id="pass-msg" class="pass-msg"></div>
+      </div>
+
+      <div class="result-actions">
+        <button type="button" id="retry-wrong-btn" class="btn-primary btn-review hidden">間違えた問題だけを振り返るモード</button>
+        <button type="button" id="back-home-btn" class="btn-outline">トップ画面へ戻る</button>
+      </div>
+
+      <div id="review-section">
+        <div class="section-heading" id="review-header">間違えた問題の見直し・解説</div>
+        <div id="review-list"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [
+  {
+    id: 1, topic: "第16回", points: 2,
+    q: "設問1：前期に設計したデコーダは「出力のうち1本だけが1になる」回路である。この性質がメモリで使われている場面として、正しいものを1つ選べ。",
+    code: null,
+    answer: "アドレスを与えると、その番地の記憶素子1個だけが選ばれる",
+    options: [
+      "入力の1本を2進符号に変える",
+      "アドレスを与えると、その番地の記憶素子1個だけが選ばれる",
+      "複数の入力から1本を選んで出力につなぐ",
+      "下の桁の桁上がりを次の桁へ渡していく",
+      "クロックが来るたびに番地を1つ進める",
+      "1ビットの値をクロックの間保持する"
+    ],
+    exp: "【解き方】デコーダはnビットの2進入力を2^n本の出力線に変換し、指定された1本だけを1（有効）にします。メモリではアドレスバスから送られた番地をデコーダで解読し、該当する1番地だけを読み書き対象として選択するために使われます。"
+  },
+  {
+    id: 2, topic: "第16回", points: 2,
+    q: "設問2：プロセッサの中で、演算回路の入力をAレジスタ・Bレジスタ・メモリのどれから取るかを切り替えている部品はどれか。正しいものを1つ選べ。",
+    code: null,
+    answer: "マルチプレクサ",
+    options: [
+      "加算器",
+      "マルチプレクサ",
+      "カウンタ",
+      "デコーダ",
+      "フラグレジスタ",
+      "エンコーダ"
+    ],
+    exp: "【解き方】複数の入力信号線の中から、制御信号に応じて1つを選択して出力へつなぐ回路を「マルチプレクサ（データセレクタ）」と呼びます。"
+  },
+  {
+    id: 3, topic: "第16回", points: 2,
+    q: "設問3：後期に出てくるCフラグ（キャリーフラグ）は、前期に設計したどの回路のどの出力にあたるか。正しいものを1つ選べ。",
+    code: null,
+    answer: "加算器の、最上位の桁の桁上がり出力",
+    options: [
+      "カウンタの最上位ビット",
+      "加算器の、最下位の桁の和の出力",
+      "レジスタのクロック入力",
+      "デコーダの出力 y0",
+      "マルチプレクサの選択信号",
+      "加算器の、最上位の桁の桁上がり出力"
+    ],
+    exp: "【解き方】8ビット加算器で計算した結果、8ビットに収まりきらず最上位ビット（MSB）からあふれた桁上がり信号（Cout）がキャリーフラグ（Cフラグ）としてフラグレジスタに保存されます。"
+  },
+  {
+    id: 4, topic: "第16回", points: 2,
+    q: "設問4：C言語やJavaと比べたときのアセンブリ言語の特徴として、正しいものを1つ選べ。",
+    code: null,
+    answer: "メモリの何番地に書くか、何番地から読むかをプログラマが指定する",
+    options: [
+      "コメントを書くことができない",
+      "if文やfor文の構文が用意されている",
+      "1行で書いた処理が、プロセッサの中では何十もの動作に分かれる",
+      "メモリの何番地に書くか、何番地から読むかをプログラマが指定する",
+      "変数名を書けば、置き場所はコンパイラが決めてくれる",
+      "C言語やJavaよりも抽象的で、話し言葉に近い"
+    ],
+    exp: "【解き方】アセンブリ言語は機械語と1対1に対応する低水準言語です。変数自動割り当てやif/for文はなく、どのレジスタやメモリの何番地を使うかをプログラマが直接指定します。"
+  },
+  {
+    id: 5, topic: "第17回", points: 2,
+    q: "設問5：プロセッサがくり返している3つの動作を、行われる順に並べたものはどれか。正しいものを1つ選べ。",
+    code: null,
+    answer: "命令読み出し→命令解析→命令の実行",
+    options: [
+      "命令読み出し→命令解析→命令の実行",
+      "命令解析→命令の実行→命令読み出し",
+      "命令の実行→命令解析→命令読み出し",
+      "命令読み出し→命令の実行→命令解析",
+      "命令解析→命令読み出し→命令の実行",
+      "命令の実行→命令読み出し→命令解析"
+    ],
+    exp: "【解き方】CPUの基本動作サイクルは「フェッチ（命令読み出し）→ デコード（命令解析）→ エグゼキュート（命令の実行）」の繰り返しです。"
+  },
+  {
+    id: 6, topic: "第17回", points: 2,
+    q: "設問6：命令デコーダの役割として、正しいものを1つ選べ。",
+    code: null,
+    answer: "命令を解析して各部品への制御信号を出し、プロセッサ内の回路を組み替える",
+    options: [
+      "演算回路の入力を、どのレジスタから取るか選んで通す",
+      "命令を解析して各部品への制御信号を出し、プロセッサ内の回路を組み替える",
+      "演算結果が0になったかどうかを覚えておく",
+      "レジスタの値どうしを足し算する",
+      "次に実行する命令の番地を数え上げる",
+      "命令とデータを番地ごとにしまっておく"
+    ],
+    exp: "【解き方】命令デコーダはメモリから読み出した命令コード（オペコード）を解読し、マルチプレクサの切替やレジスタへの書き込み許可などの制御信号を生成します。"
+  },
+  {
+    id: 7, topic: "第17回", points: 3,
+    q: "設問7：8bit CPU の8ビットの命令語を、上位4ビットのオペコードと下位4ビットの番地に分け直した。表せる命令の種類の最大数と、指せる番地の数の組として正しいものを1つ選べ。",
+    code: null,
+    answer: "命令16種類・番地16個",
+    options: [
+      "命令8種類・番地32個",
+      "命令16種類・番地16個",
+      "命令16種類・番地32個",
+      "命令32種類・番地16個",
+      "命令4種類・番地4個",
+      "命令8種類・番地8個"
+    ],
+    exp: "【計算手順】nビットで表せる通り数は 2^n です。上位4ビットで 2^4 = 16種類の命令、下位4ビットで 2^4 = 16個（0〜15番地）の番地を指定できます。"
+  },
+  {
+    id: 8, topic: "第17回", points: 2,
+    q: "設問8：8bit CPU の命令デコーダの表で、「メモリへ書く」の制御信号が1になる命令はどれか。正しいものを1つ選べ。",
+    code: null,
+    answer: "MOV [n], A",
+    options: [
+      "HLT",
+      "JMP n",
+      "MOV [n], A",
+      "AND A, [n]",
+      "MOV A, [n]",
+      "OR A, [n]"
+    ],
+    exp: "【解き方】アセンブリの MOV [代入先], [代入元] において、左辺が [n]（メモリ番地n）になっている「MOV [n], A」だけがレジスタAの値をメモリへ書き込む命令です。"
+  },
+  {
+    id: 9, topic: "第17回", points: 3,
+    q: "設問9：次の4命令のプログラムを0番地から実行した。実行が終わったときのメモリについて、正しいものを1つ選べ。",
+    code: "0番地: 3をレジスタAに入れる\n1番地: 5をレジスタBに入れる\n2番地: レジスタAとレジスタBの和をレジスタAに格納する\n3番地: レジスタAの値を、レジスタBが示すアドレスに格納する",
+    answer: "5番地に8が書き込まれる",
+    options: [
+      "3番地に8が書き込まれる",
+      "8番地に8が書き込まれる",
+      "メモリは変わらず、レジスタBに8が入る",
+      "8番地に5が書き込まれる",
+      "5番地に3が書き込まれる",
+      "5番地に8が書き込まれる"
+    ],
+    exp: "【トレース】① A = 3 → ② B = 5 → ③ A = 3 + 5 = 8 → ④「レジスタBが示すアドレス（5番地）」に「レジスタAの値（8）」を格納するため、5番地に8が書き込まれます。"
+  },
+  {
+    id: 10, topic: "第17回", points: 3,
+    q: "設問10：4命令（0〜3番地）のプログラムを0番地から実行した。4つ目の命令（3番地）の実行が終わった直後のプログラムカウンタの値はどれか。正しいものを1つ選べ。",
+    code: null,
+    answer: "04",
+    options: [
+      "04",
+      "08",
+      "03",
+      "01",
+      "05",
+      "00"
+    ],
+    exp: "【解き方】プログラムカウンタ（PC）は命令を実行するたびに次の命令の番地へ1つ進みます。3番地の命令を実行し終えた直後は、次の番地である「04」を指しています。"
+  },
+  {
+    id: 11, topic: "第18回", points: 2,
+    q: "設問11：シミュレータの Run ボタンを押すと何が起きるか。正しいものを1つ選べ。",
+    code: null,
+    answer: "メモリに置かれた機械語が、実際に実行される",
+    options: [
+      "1命令だけ実行して止まる",
+      "ラベルとアドレスの対応が表示されるだけで、レジスタは変わらない",
+      "エディタに書いたコードが機械語に翻訳され、メモリに書き込まれるだけで、実行はされない",
+      "メモリの内容がすべて00に戻る",
+      "メモリに置かれた機械語が、実際に実行される",
+      "メモリの機械語がアセンブリ言語に戻され、エディタに表示される"
+    ],
+    exp: "【用語整理】Assemble（アセンブル）で機械語へ翻訳してメモリに配置し、Run でその機械語を連続実行します（1命令ずつ実行するのは Step）。"
+  },
+  {
+    id: 12, topic: "第18回", points: 2,
+    q: "設問12：エディタに書いたアセンブリ言語のコードを機械語に翻訳する「道具」を何と呼ぶか。正しいものを1つ選べ。",
+    code: null,
+    answer: "アセンブラ",
+    options: [
+      "アセンブラ",
+      "ニーモニック",
+      "オペランド",
+      "ラベル",
+      "アセンブル",
+      "アセンブリ言語"
+    ],
+    exp: "【用語整理】翻訳するソフトウェア（道具）は「アセンブラ」、翻訳する作業（動作）は「アセンブル」、命令の英単語表記は「ニーモニック」です。"
+  },
+  {
+    id: 13, topic: "第18回", points: 2,
+    q: "設問13：この講義での数値の書き方として、誤っているものを1つ選べ。",
+    code: null,
+    answer: "0o48",
+    options: [
+      "200d",
+      "0xA4",
+      "0o48",
+      "101b",
+      "0o47",
+      "0x3F"
+    ],
+    exp: "【解き方】先頭の「0o」は8進数（Octal）を表します。8進数で使える数字は 0〜7 だけなので、「8」を含む「0o48」は誤りです（200dは10進数、0xは16進数、101bは2進数）。"
+  },
+  {
+    id: 14, topic: "第18回", points: 2,
+    q: "設問14：オペランドの 0xFF と [0xFF] の違いとして、正しいものを1つ選べ。",
+    code: null,
+    answer: "0xFF は数値の255、[0xFF] はFF番地の中身を表す",
+    options: [
+      "0xFF は16進数、[0xFF] は10進数の表記である",
+      "0xFF は数値の255、[0xFF] はFF番地の中身を表す",
+      "0xFF は数値の255、[0xFF] はFF番地そのもの（番地の番号）を表す",
+      "0xFF はFF番地の中身、[0xFF] は数値の255を表す",
+      "0xFF はレジスタ、[0xFF] はメモリを表す",
+      "どちらも数値の255を表し、意味は同じである"
+    ],
+    exp: "【解き方】角括弧 [ ] はポインタの間接参照（メモリアクセス）を意味します。0xFF は即値（255そのもの）、[0xFF] はメモリのFF番地に格納されているデータを表します。"
+  },
+  {
+    id: 15, topic: "第18回", points: 3,
+    q: "設問15：図は、シミュレータを開いたときに最初から入っているサンプルコードである。Assemble したあとのメモリで、データ領域（\"Hello World!\" と終わりの印が置かれる場所）はどこか。正しいものを1つ選べ。",
+    code: "1 ; Simple example\n3   JMP start\n5 hello:\n6   DB \"Hello World!\" ; Variable\n7   DB 0              ; String terminator\n9 start:\n10  MOV C, hello",
+    answer: "02番地〜0E番地",
+    options: [
+      "E8番地〜FF番地",
+      "0F番地〜32番地",
+      "00番地〜01番地",
+      "02番地〜0E番地",
+      "E5番地〜E7番地",
+      "33番地〜E4番地"
+    ],
+    exp: "【番地計算】3行目の JMP start は2バイト命令なので「00〜01番地」に入ります。続く hello:（0バイト）の直後の DB \"Hello World!\"（12文字＝12バイト：02〜0D番地）と DB 0（1バイト：0E番地）で、合計13バイトが「02番地〜0E番地」に配置されます。"
+  },
+  {
+    id: 16, topic: "第19回", points: 3,
+    q: "設問16：図のプログラムを実行した。値 2C が書き込まれるメモリのアドレスはどれか。正しいものを1つ選べ。",
+    code: "1 start:\n2     MOV A, 0x2C\n3     MOV [A], A\n4     HLT",
+    answer: "2C番地",
+    options: [
+      "2C番地",
+      "2D番地",
+      "Aレジスタ（メモリには書き込まれない）",
+      "03番地",
+      "00番地",
+      "FF番地"
+    ],
+    exp: "【トレース】2行目で A = 0x2C になります。3行目の MOV [A], A は「レジスタAが示す番地（2C番地）」に「レジスタAの値（2C）」を書き込む命令なので、2C番地に書き込まれます。"
+  },
+  {
+    id: 17, topic: "第19回", points: 3,
+    q: "設問17：命令 MOV C, 0x1F をアセンブルしたときの機械語（3バイト）はどれか。正しいものを1つ選べ。",
+    code: null,
+    answer: "06 02 1F",
+    options: [
+      "06 02 1F",
+      "06 00 1F",
+      "02 06 1F",
+      "06 03 1F",
+      "06 1F 02",
+      "01 02 1F"
+    ],
+    exp: "【解き方】このCPUでは「MOV レジスタ, 定数」のオペコードが 06、レジスタ番号は A=00, B=01, C=02, D=03 です。したがって MOV C, 0x1F は「06（命令） 02（C） 1F（定数）」になります。"
+  },
+  {
+    id: 18, topic: "第19回", points: 3,
+    q: "設問18：図のプログラムを実行した。終了時の B レジスタの値はどれか。正しいものを1つ選べ。",
+    code: "1 start:\n2     MOV A, 0x04\n3     MOV B, [A]\n4     HLT",
+    answer: "01",
+    options: [
+      "01",
+      "03",
+      "00",
+      "06",
+      "04",
+      "02"
+    ],
+    exp: "【重要・メモリ配置】プログラム自身も00番地からメモリに入ります！\n・2行目 MOV A, 0x04（3バイト）→ 00番地:06, 01番地:00, 02番地:04\n・3行目 MOV B, [A]（3バイト）→ 03番地:03（命令）, 04番地:01（Bの番号）, 05番地:00（Aの番号）\nよって MOV B, [A] で 04番地の中身を読み出すと「01」がBに入ります。"
+  },
+  {
+    id: 19, topic: "第19回", points: 3,
+    q: "設問19：図のプログラムを実行した。終了時の A レジスタの値はどれか。正しいものを1つ選べ。",
+    code: "1 start:\n2     MOV A, 0x10\n3     MOV B, 0x05\n4     ADD A, B\n5     SUB A, 0x03\n6     HLT",
+    answer: "12",
+    options: [
+      "15",
+      "12",
+      "0C",
+      "18",
+      "10",
+      "08"
+    ],
+    exp: "【計算手順】すべて16進数で計算します。\n① A = 0x10（10進で16）\n② B = 0x05（10進で5）\n③ ADD A, B → 0x10 + 0x05 = 0x15（21）\n④ SUB A, 0x03 → 0x15 - 0x03 = 0x12（18）"
+  },
+  {
+    id: 20, topic: "第19回", points: 3,
+    q: "設問20：図のプログラムを実行した。終了時の A レジスタの値はどれか。正しいものを1つ選べ。",
+    code: "1 start:\n2     MOV A, 0x0B\n3     SHL A, 0x01\n4     HLT",
+    answer: "16",
+    options: [
+      "0C",
+      "B0",
+      "2C",
+      "0A",
+      "16",
+      "05"
+    ],
+    exp: "【計算手順】0x0B は10進数で 11（2進数で 0000 1011）。SHL A, 0x01 は左へ1ビットシフト（＝2倍）する命令なので、11 × 2 = 22。22を16進数に直すと 16×1 + 6 = 0x16 です。"
+  },
+  {
+    id: 21, topic: "第19回", points: 3,
+    q: "設問21：Aレジスタに 0x3C が入っているとき、AND A, 0x0F を実行した。実行後の A の値はどれか。正しいものを1つ選べ。",
+    code: null,
+    answer: "0x0C",
+    options: [
+      "0x4B",
+      "0x0C",
+      "0x33",
+      "0x30",
+      "0x2D",
+      "0x3F"
+    ],
+    exp: "【計算手順】ビットごとの論理積（AND）をとります。0x0F（0000 1111）とのANDは「下位4ビットだけを取り出すマスク処理」です。0x3C の上位桁(3)が0になり、下位桁(C)だけ残るため 0x0C になります。"
+  },
+  {
+    id: 22, topic: "第19回", points: 2,
+    q: "設問22：A を1増やすには ADD A, 0x01 でも INC A でもよい。INC A を使う利点として、正しいものを1つ選べ。",
+    code: null,
+    answer: "2バイト命令なので、3バイト命令の ADD よりメモリを使わない",
+    options: [
+      "A 以外のレジスタは INC で増やせないから",
+      "INC A は演算回路を通らないので、結果が正確になる",
+      "2バイト命令なので、3バイト命令の ADD よりメモリを使わない",
+      "ADD A, 0x01 では A が2増えるから",
+      "フラグを更新しないので、比較の結果が消えない",
+      "INC A は 255 を超えても C フラグが立たないから"
+    ],
+    exp: "【解き方】ADD A, 0x01 は「命令＋レジスタ＋定数」で3バイト消費しますが、INC A は「命令＋レジスタ」の2バイトで済むためメモリ容量を節約できます。"
+  },
+  {
+    id: 23, topic: "第20回", points: 2,
+    q: "設問23：CMP A, B が行っていることとして、正しいものを1つ選べ。",
+    code: null,
+    answer: "A から B を引くが、結果は捨て、フラグだけを更新する",
+    options: [
+      "A から B を引くが、結果は捨て、フラグだけを更新する",
+      "A と B が等しければ、次の命令を飛ばす",
+      "A と B の値を入れ替える",
+      "A から B を引き、その結果を A に入れる",
+      "A と B を足し、桁があふれたかどうかだけを調べる",
+      "A と B を比べ、大きいほうの値を A に入れる"
+    ],
+    exp: "【解き方】CMP（比較）は内部で SUB A, B（A - B）と同じ引き算を行いますが、Aの値は書き換えずに破棄し、ZフラグとCフラグだけを更新します。"
+  },
+  {
+    id: 24, topic: "第20回", points: 3,
+    q: "設問24：図のプログラムを実行した。4行目の CMP A, B を実行した直後のフラグの状態はどれか。正しいものを1つ選べ。",
+    code: "1 start:\n2     MOV A, 0x30\n3     MOV B, 0x50\n4     CMP A, B\n5     HLT",
+    answer: "C だけが立つ",
+    options: [
+      "C だけが立つ",
+      "Z だけが立つ",
+      "C と F が立つ",
+      "F だけが立つ",
+      "Z と C の両方が立つ",
+      "Z も C も立たない"
+    ],
+    exp: "【解き方】CMP A, B は A - B（0x30 - 0x50）を計算します。差は0ではないので Z=0。小さい数から大きい数を引いて桁借り（ボロー）が発生するため C=1 となり、Cだけが立ちます。"
+  },
+  {
+    id: 25, topic: "第20回", points: 2,
+    q: "設問25：1回の CMP 命令で、C フラグと Z フラグを同時に true にすることはできるか。正しいものを1つ選べ。",
+    code: null,
+    answer: "できない。Z は差が0のとき、C は差が負のときに立ち、差が0で同時に負になることはないから",
+    options: [
+      "できない。Z は差が0のとき、C は差が負のときに立ち、差が0で同時に負になることはないから",
+      "できる。0x00 と 0xFF を比べればよい",
+      "できない。CMP は C フラグしか更新しないから",
+      "できない。CMP は Z フラグしか更新しないから",
+      "できる。同じ値どうしを比べればよい",
+      "できる。CMP A, A を2回続けて実行すればよい"
+    ],
+    exp: "【解き方】CMP の引き算結果において、Z=1 は「A == B（差が0）」、C=1 は「A < B（差が負）」を意味するため、同時に成り立つことはありません。"
+  },
+  {
+    id: 26, topic: "第20回", points: 3,
+    q: "設問26：図のプログラムを実行した。3行目の ADD A, 0x64 を実行した直後のフラグの状態はどれか。正しいものを1つ選べ。",
+    code: "1 start:\n2     MOV A, 0xC8\n3     ADD A, 0x64\n4     HLT",
+    answer: "C だけが立つ",
+    options: [
+      "フラグは変わらない。ADD はフラグを更新しないから",
+      "Z だけが立つ",
+      "Z と C の両方が立つ",
+      "C だけが立つ",
+      "F だけが立つ",
+      "Z も C も立たない"
+    ],
+    exp: "【計算手順】0xC8（200）+ 0x64（100）= 300（0x12C）。8ビットの最大値255を超えて桁上がりするため C=1。Aに残る下位8ビットは 0x2C（44）で0ではないため Z=0。"
+  },
+  {
+    id: 27, topic: "第20回", points: 3,
+    q: "設問27：図のプログラムを Assemble した。ラベル .label が指すアドレスはどれか。正しいものを1つ選べ。",
+    code: "1 start:\n2     MOV A, 0x03\n3     INC A\n4     JMP .label\n5 .end:\n6     HLT\n7 .label:\n8     ADD A, 0x01\n9     JMP .end",
+    answer: "08番地",
+    options: [
+      "06番地",
+      "05番地",
+      "08番地",
+      "09番地",
+      "07番地",
+      "0A番地"
+    ],
+    exp: "【番地計算】ラベルは0バイトです。\n・MOV A, 0x03（3B）→ 00〜02番地\n・INC A（2B）→ 03〜04番地\n・JMP .label（2B）→ 05〜06番地\n・HLT（1B）→ 07番地\nよって次の .label: は「08番地」を指します。"
+  },
+  {
+    id: 28, topic: "第20回", points: 2,
+    q: "設問28：CMP A, B のすぐ後に書いて、「A と B が等しいときだけ .same へ飛ぶ」ようにしたい。使う命令として正しいものを1つ選べ。",
+    code: null,
+    answer: "JZ .same",
+    options: [
+      "CMP .same",
+      "JNC .same",
+      "JMP .same",
+      "JNZ .same",
+      "JC .same",
+      "JZ .same"
+    ],
+    exp: "【解き方】A と B が等しいとき、CMP A, B（A - B）の結果は 0 になり Zフラグが 1 になります。Z=1 のときジャンプする命令は JZ（Jump if Zero）です。"
+  },
+  {
+    id: 29, topic: "第20回", points: 3,
+    q: "設問29：図のプログラムを実行した。命令が実行される順を行番号で並べたものはどれか。正しいものを1つ選べ。",
+    code: "1 start:\n2     MOV A, 0x01\n3     JMP .two\n4 .one:\n5     INC A\n6     HLT\n7 .two:\n8     ADD A, 0x02\n9     JMP .one",
+    answer: "2 → 3 → 8 → 9 → 5 → 6",
+    options: [
+      "2 → 8 → 9 → 3 → 5 → 6",
+      "2 → 3 → 8 → 9 → 5 → 6",
+      "2 → 3 → 5 → 6 → 8 → 9",
+      "2 → 3 → 8 → 9",
+      "2 → 3 → 5 → 6",
+      "2 → 3 → 8 → 9 → 5 → 6 → 8 → 9"
+    ],
+    exp: "【トレース】2行目実行 → 3行目(JMP .two)実行 → 8行目実行 → 9行目(JMP .one)実行 → 5行目実行 → 6行目(HLT)で停止。JMP命令自体も実行順に数えます。"
+  },
+  {
+    id: 30, topic: "第21回", points: 3,
+    q: "設問30：図のプログラムを実行した。終了時の B レジスタの値はどれか。正しいものを1つ選べ。",
+    code: "1 start:\n2     MOV A, 0x03\n3     MOV B, 0x00\n4 .loop:\n5     ADD B, 0x02\n6     DEC A\n7     JNZ .loop\n8     HLT",
+    answer: "06",
+    options: [
+      "02",
+      "04",
+      "06",
+      "03",
+      "00",
+      "08"
+    ],
+    exp: "【トレース】A=3からスタートし、Aが0になるまで3回ループします。1回ごとに B に 0x02 を足すので、0x02 × 3回 = 0x06 になります。"
+  },
+  {
+    id: 31, topic: "第21回", points: 3,
+    q: "設問31：図のプログラムを実行した。終了時の B レジスタの値はどれか。正しいものを1つ選べ。",
+    code: "1 start:\n2     MOV A, 0x00\n3     MOV B, 0x00\n4 .loop:\n5     INC A\n6     ADD B, A\n7     CMP A, 0x04\n8     JNZ .loop\n9     HLT",
+    answer: "0A",
+    options: [
+      "04",
+      "0A",
+      "00",
+      "0F",
+      "06",
+      "10"
+    ],
+    exp: "【計算手順】Aが 1, 2, 3, 4 と増えながら B に足されます。1 + 2 + 3 + 4 = 10（10進数）。16進数表記では「0A」です（10を選ばないよう注意！）。"
+  },
+  {
+    id: 32, topic: "第21回", points: 2,
+    q: "設問32：第21回の for文のプログラム（INC B、DEC A、JNZ .loop のループ）では、JNZ .loop の前に CMP 命令が無い。それでもループの終了を判定できる理由として、正しいものを1つ選べ。",
+    code: null,
+    answer: "直前の DEC A が演算結果でフラグを更新し、A が 0 になると Z フラグが立つから",
+    options: [
+      "直前の DEC A が演算結果でフラグを更新し、A が 0 になると Z フラグが立つから",
+      "ラベル .loop に戻った回数をシミュレータが数えているから",
+      "DEC A が A を 0 にすると、C フラグが立つから",
+      "INC B がフラグを更新し、B が 05 になると Z フラグが立つから",
+      "JNZ は A レジスタの値を自分で調べるから",
+      "JNZ の直前の命令が何であっても、5回で必ずループを抜けるから"
+    ],
+    exp: "【解き方】DEC や ADD などの演算命令も計算結果に応じて Zフラグを更新します。DEC A で A が 0 になった瞬間に Z=1 となるため、JNZ がループ終了を判定できます。"
+  },
+  {
+    id: 33, topic: "第21回", points: 3,
+    q: "設問33：図のプログラムの2行目を MOV A, 0x05、3行目を MOV B, 0x05 に書き換えて実行した。終了時の A レジスタの値はどれか。正しいものを1つ選べ。",
+    code: "1 start:\n2     MOV A, 0x02\n3     MOV B, 0x01\n4     CMP B, A\n5     JC .add\n6     SUB A, B\n7     JMP .end\n8 .add:\n9     ADD A, B\n10 .end:\n11    HLT",
+    answer: "00",
+    options: [
+      "0A",
+      "FF",
+      "05",
+      "00",
+      "10",
+      "01"
+    ],
+    exp: "【トレース】A=05, B=05 のとき、CMP B, A（05 - 05 = 0）で Z=1, C=0。JC .add は C=1 のときだけ飛ぶのでジャンプせず、6行目の SUB A, B（05 - 05 = 00）が実行されます。"
+  },
+  {
+    id: 34, topic: "第21回", points: 2,
+    q: "設問34：図のプログラムの7行目 JMP .end を消して実行すると、A = 01、B = 02 のときに何が起きるか。正しいものを1つ選べ。",
+    code: "1 start:\n2     MOV A, 0x02\n3     MOV B, 0x01\n4     CMP B, A\n5     JC .add\n6     SUB A, B\n7     JMP .end\n8 .add:\n9     ADD A, B\n10 .end:\n11    HLT",
+    answer: "SUB A, B を実行したあと、続けて ADD A, B も実行される",
+    options: [
+      "何も変わらない。JMP .end は無くても同じ結果になる",
+      "ADD A, B だけが実行され、SUB A, B は実行されない",
+      "SUB A, B を実行したあと、続けて ADD A, B も実行される",
+      "JC .add で必ず飛ぶようになり、SUB A, B は実行されない",
+      ".end ラベルが無くなるので、アセンブルでエラーになる",
+      "SUB A, B を実行したあと、HLT へは進まずに止まらなくなる"
+    ],
+    exp: "【解き方】A=01, B=02 では CMP B, A（02 - 01）で C=0 となり JC .add は飛ばず SUB A, B を実行します。その後 JMP .end がないとそのまま下の .add: へ突き抜けて ADD A, B も実行されます。"
+  },
+  {
+    id: 35, topic: "第22回", points: 2,
+    q: "設問35：スタックの性質 LIFO（Last-In First-Out）の説明として、正しいものを1つ選べ。",
+    code: null,
+    answer: "最後に入れたデータが最初に出てくる",
+    options: [
+      "値の小さいデータから順に出てくる",
+      "最初に入れたデータが最初に出てくる",
+      "取り出したデータはメモリから消える",
+      "番地を指定すれば、どのデータでも取り出せる",
+      "最後に入れたデータが最初に出てくる",
+      "値の大きいデータから順に出てくる"
+    ],
+    exp: "【解き方】LIFO（Last-In First-Out）は「後入れ先出し」、つまり最後に入れたデータが最初に出てくる性質です（最初に入れたデータが最初に出るのはFIFO）。"
+  },
+  {
+    id: 36, topic: "第22回", points: 3,
+    q: "設問36：図のプログラムを実行した。終了時の A、B、C レジスタの値の組として正しいものを1つ選べ。",
+    code: "1 start:\n2     PUSH 0x11\n3     PUSH 0x22\n4     POP A\n5     PUSH 0x33\n6     POP B\n7     POP C\n8     HLT",
+    answer: "A = 22、B = 33、C = 11",
+    options: [
+      "A = 33、B = 22、C = 11",
+      "A = 11、B = 33、C = 22",
+      "A = 22、B = 33、C = 11",
+      "A = 22、B = 11、C = 33",
+      "A = 11、B = 22、C = 33",
+      "A = 22、B = 33、C = 00"
+    ],
+    exp: "【スタック追跡】\n① PUSH 11 → [11]\n② PUSH 22 → [11, 22]\n③ POP A → 一番上の 22 を取り出し A=22（残り [11]）\n④ PUSH 33 → [11, 33]\n⑤ POP B → 一番上の 33 を取り出し B=33（残り [11]）\n⑥ POP C → 残った 11 を取り出し C=11"
+  },
+  {
+    id: 37, topic: "第22回", points: 3,
+    q: "設問37：図のプログラムを実行した。終了時の SP の値はどれか。正しいものを1つ選べ。",
+    code: "1 start:\n2     PUSH 0x01\n3     PUSH 0x02\n4     POP A\n5     PUSH 0x03\n6     PUSH 0x04\n7     PUSH 0x05\n8     HLT",
+    answer: "E3",
+    options: [
+      "E4",
+      "E7",
+      "E8",
+      "E2",
+      "EB",
+      "E3"
+    ],
+    exp: "【計算手順】SPの初期値は E7 で、PUSHごとに -1、POPごとに +1 されます。PUSHが5回(-5)、POPが1回(+1)なので、E7 - 5 + 1 = E3 になります。"
+  },
+  {
+    id: 38, topic: "第22回", points: 2,
+    q: "設問38：CALL 命令が行っていることとして、正しいものを1つ選べ。",
+    code: null,
+    answer: "次の命令のアドレス（戻り先）をスタックに PUSH してから、指定したラベルへジャンプする",
+    options: [
+      "指定したラベルへジャンプするだけで、戻り先は覚えない",
+      "スタックから値を POP して、IP に入れる",
+      "戻り先のアドレスを A レジスタに入れてから、指定したラベルへジャンプする",
+      "次の命令のアドレス（戻り先）をスタックに PUSH してから、指定したラベルへジャンプする",
+      "CALL 命令自身のアドレスをスタックに PUSH してから、指定したラベルへジャンプする",
+      "A〜D のレジスタの値をすべてスタックに PUSH してから、指定したラベルへジャンプする"
+    ],
+    exp: "【解き方】CALL はサブルーチン終了後に戻ってくるため、CALLの「すぐ次の命令のアドレス」をスタックに PUSH してからジャンプします（POPしてIPに戻すのは RET）。"
+  },
+  {
+    id: 39, topic: "第22回", points: 3,
+    q: "設問39：図のプログラムを Step で実行し、IP が sub2 の RET（0D番地）を指すところまで進めた。このときスタックに積まれている戻り先を、積まれた順に並べたものはどれか。正しいものを1つ選べ。",
+    code: "1 start:\n2     MOV A, 0x01\n3     CALL sub1\n4     HLT\n5 sub1:\n6     INC A\n7     CALL sub2\n8     RET\n9 sub2:\n10    INC A\n11    RET",
+    answer: "05、0A",
+    options: [
+      "02、05",
+      "0A、05",
+      "06、0B",
+      "03、08",
+      "05、0A",
+      "05 のみ"
+    ],
+    exp: "【番地計算】MOV A,0x01(3B:00-02), CALL sub1(2B:03-04), HLT(1B:05), INC A(2B:06-07), CALL sub2(2B:08-09), RET(1B:0A)。\n最初に CALL sub1 で次の行(HLT)の「05」が積まれ、次に CALL sub2 で次の行(RET)の「0A」が積まれます。"
+  },
+  {
+    id: 40, topic: "第22回", points: 2,
+    q: "設問40：サブルーチンの中で PUSH を1回実行し、対応する POP をしないまま RET を実行した。何が起きるか。正しいものを1つ選べ。",
+    code: null,
+    answer: "RET が戻り先ではない値を IP に入れ、意図しない番地へ飛ぶ",
+    options: [
+      "F フラグが立って、その場で止まる",
+      "アセンブルの時点でエラーになる",
+      "RET が戻り先ではない値を IP に入れ、意図しない番地へ飛ぶ",
+      "RET が実行されず、サブルーチンの先頭へ戻る",
+      "RET が余分な PUSH を自動で取り除くので、正しく戻れる",
+      "何も起きない。PUSH と POP の数は合わせなくてよい"
+    ],
+    exp: "【解き方】RET はスタックの一番上にある値を無条件に戻り先アドレスとして IP に読み込みます。余分な PUSH が残っていると、その値を番地と誤認して意図しない場所へジャンプします。"
+  }
+];
+
+function initQuizApp() {
+  let orderMode = "random";
+  let countMode = 40;
+  let activeQuiz = [];
+  let currentIndex = 0;
+  let wrongItems = [];
+  let earnedPoints = 0;
+  let totalPoints = 0;
+  let isLocked = false;
+  let autoNextTimer = null;
+
+  const startScreen = document.getElementById("start-screen");
+  const quizScreen = document.getElementById("quiz-screen");
+  const resultScreen = document.getElementById("result-screen");
+
+  function shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  document.getElementById("order-group").addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-order]");
+    if (!btn) return;
+    document.querySelectorAll("#order-group .mode-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    orderMode = btn.dataset.order;
+  });
+
+  document.getElementById("count-group").addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-count]");
+    if (!btn) return;
+    document.querySelectorAll("#count-group .mode-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    countMode = Number(btn.dataset.count);
+  });
+
+  document.getElementById("start-btn").addEventListener("click", () => {
+    const pool = orderMode === "random" ? shuffle(QUESTIONS) : [...QUESTIONS];
+    startQuiz(pool.slice(0, countMode));
+  });
+
+  document.getElementById("home-review-btn").addEventListener("click", () => {
+    if (wrongItems.length === 0) return;
+    const wrongQs = wrongItems.map(item => item.question);
+    startQuiz(orderMode === "random" ? shuffle(wrongQs) : wrongQs);
+  });
+
+  document.getElementById("retry-wrong-btn").addEventListener("click", () => {
+    if (wrongItems.length === 0) return;
+    const wrongQs = wrongItems.map(item => item.question);
+    startQuiz(orderMode === "random" ? shuffle(wrongQs) : wrongQs);
+  });
+
+  document.getElementById("back-home-btn").addEventListener("click", () => {
+    if (autoNextTimer) clearTimeout(autoNextTimer);
+    isLocked = false;
+    resultScreen.classList.add("hidden");
+    quizScreen.classList.add("hidden");
+    startScreen.classList.remove("hidden");
+    window.scrollTo(0, 0);
+
+    const homeReviewBtn = document.getElementById("home-review-btn");
+    if (wrongItems.length > 0) {
+      homeReviewBtn.classList.remove("hidden");
+      homeReviewBtn.textContent = `前回間違えた問題だけを振り返る（${wrongItems.length}問）`;
+    } else {
+      homeReviewBtn.classList.add("hidden");
+    }
+  });
+
+  function startQuiz(questions) {
+    if (autoNextTimer) clearTimeout(autoNextTimer);
+    activeQuiz = questions;
+    currentIndex = 0;
+    wrongItems = [];
+    earnedPoints = 0;
+    totalPoints = activeQuiz.reduce((sum, q) => sum + q.points, 0);
+    isLocked = false;
+
+    startScreen.classList.add("hidden");
+    resultScreen.classList.add("hidden");
+    quizScreen.classList.remove("hidden");
+    window.scrollTo(0, 0);
+    renderQuestion();
+  }
+
+  function renderQuestion() {
+    isLocked = false;
+    const item = activeQuiz[currentIndex];
+    document.getElementById("q-progress").textContent = `第 ${currentIndex + 1} / ${activeQuiz.length} 問`;
+    document.getElementById("q-topic").textContent = item.topic;
+    document.getElementById("q-points").textContent = `${item.points}点`;
+    document.getElementById("progress-bar").style.width = `${(currentIndex / activeQuiz.length) * 100}%`;
+    document.getElementById("q-text").textContent = item.q;
+
+    const codeEl = document.getElementById("q-code");
+    if (item.code) {
+      codeEl.textContent = item.code;
+      codeEl.classList.remove("hidden");
+    } else {
+      codeEl.classList.add("hidden");
+    }
+
+    const optionsBox = document.getElementById("options-box");
+    optionsBox.innerHTML = "";
+    const shuffledOptions = shuffle(item.options);
+
+    shuffledOptions.forEach(opt => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "option-btn";
+      btn.textContent = opt;
+      btn.addEventListener("click", () => handleSelect(btn, opt, item));
+      optionsBox.appendChild(btn);
+    });
+  }
+
+  function handleSelect(selectedBtn, selectedText, item) {
+    if (isLocked) return;
+    isLocked = true;
+
+    const allBtns = document.querySelectorAll(".option-btn");
+    allBtns.forEach(b => {
+      b.disabled = true;
+      if (b.textContent === item.answer) {
+        b.classList.add("correct");
+      }
+    });
+
+    if (selectedText === item.answer) {
+      earnedPoints += item.points;
+    } else {
+      selectedBtn.classList.add("wrong");
+      wrongItems.push({ question: item, userAnswer: selectedText });
+    }
+
+    autoNextTimer = setTimeout(() => {
+      currentIndex++;
+      if (currentIndex < activeQuiz.length) {
+        renderQuestion();
+      } else {
+        showResult();
+      }
+    }, 600);
+  }
+
+  function showResult() {
+    quizScreen.classList.add("hidden");
+    resultScreen.classList.remove("hidden");
+    window.scrollTo(0, 0);
+
+    const correctCount = activeQuiz.length - wrongItems.length;
+    const percent = totalPoints > 0 ? Math.round((earnedPoints / totalPoints) * 100) : 0;
+    const isPass = percent >= 60;
+
+    document.getElementById("score-detail").textContent =
+      `正解数：${correctCount} / ${activeQuiz.length} 問 ｜ 得点：${earnedPoints} / ${totalPoints} 点`;
+    const scoreEl = document.getElementById("score-percent");
+    scoreEl.textContent = `${percent} 点（100点換算）`;
+    scoreEl.className = `score-big ${isPass ? "pass" : "fail"}`;
+    document.getElementById("pass-msg").textContent = isPass
+      ? "合格ライン（60点以上）クリア！この調子で定着させよう！"
+      : "60点未満（赤点ライン）です。下の解説を見直して再挑戦しよう！";
+
+    const retryBtn = document.getElementById("retry-wrong-btn");
+    const reviewHeader = document.getElementById("review-header");
+    const reviewList = document.getElementById("review-list");
+    reviewList.innerHTML = "";
+
+    if (wrongItems.length === 0) {
+      retryBtn.classList.add("hidden");
+      reviewHeader.textContent = "全問正解！間違えた問題はありません。";
+    } else {
+      retryBtn.classList.remove("hidden");
+      retryBtn.textContent = `間違えた問題だけを振り返るモード（${wrongItems.length}問）`;
+      reviewHeader.textContent = `間違えた問題の見直し・解答・解説（${wrongItems.length}問）`;
+
+      wrongItems.forEach(({ question, userAnswer }) => {
+        const div = document.createElement("div");
+        div.className = "review-item";
+        div.innerHTML = `
+          <div style="display:flex; gap:6px; margin-bottom:4px;">
+            <span class="badge badge-light">${escapeHtml(question.topic)}</span>
+            <span class="badge badge-light">${question.points}点</span>
+          </div>
+          <div class="review-q">${escapeHtml(question.q)}</div>
+          ${question.code ? `<pre class="code-box">${escapeHtml(question.code)}</pre>` : ""}
+          <div class="ans-row ans-user">あなたの回答：${escapeHtml(userAnswer)}</div>
+          <div class="ans-row ans-correct">正解：${escapeHtml(question.answer)}</div>
+          <div class="exp-box">${escapeHtml(question.exp).replace(/\n/g, "<br>")}</div>
+        `;
+        reviewList.appendChild(div);
+      });
+    }
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, m => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[m]));
+  }
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initQuizApp);
+} else {
+  initQuizApp();
+}
+</script>
+</body>
+</html>
